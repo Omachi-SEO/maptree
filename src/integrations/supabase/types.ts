@@ -14,7 +14,134 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      buffer_connections: {
+        Row: {
+          access_token: string
+          channels: Json
+          refresh_token: string | null
+          token_type: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          access_token: string
+          channels?: Json
+          refresh_token?: string | null
+          token_type?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_token?: string
+          channels?: Json
+          refresh_token?: string | null
+          token_type?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      buffer_oauth_states: {
+        Row: {
+          created_at: string
+          state: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          state: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          state?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      content_maps: {
+        Row: {
+          audience: string | null
+          created_at: string
+          id: string
+          idea: string
+          region: string | null
+          research_source: string
+          tree: Json
+          user_id: string
+        }
+        Insert: {
+          audience?: string | null
+          created_at?: string
+          id?: string
+          idea: string
+          region?: string | null
+          research_source?: string
+          tree: Json
+          user_id: string
+        }
+        Update: {
+          audience?: string | null
+          created_at?: string
+          id?: string
+          idea?: string
+          region?: string | null
+          research_source?: string
+          tree?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
+      saved_posts: {
+        Row: {
+          buffer_channel_id: string | null
+          buffer_update_id: string | null
+          content: string
+          created_at: string
+          id: string
+          map_id: string
+          node_id: string
+          node_label: string
+          platform: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          buffer_channel_id?: string | null
+          buffer_update_id?: string | null
+          content: string
+          created_at?: string
+          id?: string
+          map_id: string
+          node_id: string
+          node_label: string
+          platform: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          buffer_channel_id?: string | null
+          buffer_update_id?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          map_id?: string
+          node_id?: string
+          node_label?: string
+          platform?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_posts_map_id_fkey"
+            columns: ["map_id"]
+            isOneToOne: false
+            referencedRelation: "content_maps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
