@@ -8,6 +8,13 @@
       "when": 1793024164439,
       "tag": "0000_create_content_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793146238638,
+      "tag": "0001_add_buffer_token_columns",
+      "breakpoints": true
     }
   ]
 }

@@ -18,6 +18,8 @@ export type Database = {
         Row: {
           access_token: string
           channels: Json
+          expires_at: string | null
+          organization_id: string | null
           refresh_token: string | null
           token_type: string | null
           updated_at: string
@@ -26,6 +28,8 @@ export type Database = {
         Insert: {
           access_token: string
           channels?: Json
+          expires_at?: string | null
+          organization_id?: string | null
           refresh_token?: string | null
           token_type?: string | null
           updated_at?: string
@@ -34,6 +38,8 @@ export type Database = {
         Update: {
           access_token?: string
           channels?: Json
+          expires_at?: string | null
+          organization_id?: string | null
           refresh_token?: string | null
           token_type?: string | null
           updated_at?: string
@@ -43,16 +49,19 @@ export type Database = {
       }
       buffer_oauth_states: {
         Row: {
+          code_verifier: string
           created_at: string
           state: string
           user_id: string
         }
         Insert: {
+          code_verifier?: string
           created_at?: string
           state: string
           user_id: string
         }
         Update: {
+          code_verifier?: string
           created_at?: string
           state?: string
           user_id?: string
