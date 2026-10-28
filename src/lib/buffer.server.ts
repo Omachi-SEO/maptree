@@ -32,21 +32,16 @@ function base64url(bytes: Uint8Array): string {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
-export function generatePkcePair(): { verifier: string; challenge: string } {
-  const bytes = new Uint8Array(32);
-  crypto.getRandomValues(bytes);
-  const verifier = base64url(bytes);
-  return { verifier, challenge: base64url(new Uint8Array(sha256(verifier))) };
-}
-
-function sha256(value: string): ArrayBuffer | Promise<ArrayBuffer> {
-  return crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-}
-
-export async function generateState(): Promise<string> {
-  const bytes = new Uint8Array(24);
+export function randomToken(byteLength: number): string {
+  const bytes = new Uint8Array(byteLength);
   crypto.getRandomValues(bytes);
   return base64url(bytes);
+}
+
+export async function pkcePair(): Promise<{ verifier: string; challenge: string }> {
+  const verifier = randomToken(32);
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+  return { verifier, challenge: base64url(new Uint8Array(digest)) };
 }
 
 export interface BufferTokens {
@@ -97,10 +92,6 @@ export interface BufferChannel {
   service: string;
 }
 
-export interface BufferOrganization {
-  id: string;
-}
-
 export async function bufferGraphql<T>(
   accessToken: string,
   query: string,
@@ -130,9 +121,9 @@ export async function bufferGraphql<T>(
   return payload.data as T;
 }
 
-export async function fetchOrganizations(accessToken: string): Promise<BufferOrganization[]> {
+export async function fetchOrganizations(accessToken: string): Promise<Array<{ id: string }>> {
   const data = await bufferGraphql<{
-    account: { organizations: BufferOrganization[] } | null;
+    account: { organizations: Array<{ id: string }> } | null;
   }>(accessToken, "query GetOrganizations { account { organizations { id } } }");
   return data.account?.organizations ?? [];
 }
@@ -169,10 +160,7 @@ export async function createBufferDraft(
   text: string,
 ): Promise<BufferDraftResult> {
   const data = await bufferGraphql<{
-    createPost:
-      | { post: { id: string } | null }
-      | { message?: string }
-      | null;
+    createPost: { post: { id: string } | null; message?: string } | null;
   }>(
     accessToken,
     `mutation SaveDraftPost($channelId: ID!, $text: String) {
@@ -188,9 +176,8 @@ export async function createBufferDraft(
     { channelId, text },
   );
   const result = data.createPost;
-  if (result && "post" in result && result.post) return { id: result.post.id, error: null };
-  const message = result && "message" in result ? result.message : null;
-  return { id: null, error: message ?? "Buffer rejected the draft without a reason." };
+  if (result?.post) return { id: result.post.id, error: null };
+  return { id: null, error: result?.message ?? "Buffer rejected the draft without a reason." };
 }
 
 export interface BufferIdeaResult {
@@ -205,28 +192,22 @@ export async function createBufferIdea(
   text: string,
 ): Promise<BufferIdeaResult> {
   const data = await bufferGraphql<{
-    createIdea:
-      | { ideaGroup?: { ideas?: Array<{ id?: string }> } }
-      | { message?: string }
-      | null;
+    createIdea: { idea: { id: string } | null; message?: string } | null;
   }>(
     accessToken,
     `mutation SaveIdea($organizationId: ID!, $text: String) {
   createIdea(input: { organizationId: $organizationId, content: { text: $text, aiAssisted: true } }) {
-    ... on CreateIdeaSuccess {
-      ideaGroup {
-        id
-      }
+    ... on IdeaResponse {
+      idea { id }
     }
-    ... on MutationError {
-      message
-    }
+    ... on LimitReachedError { message }
+    ... on UnauthorizedError { message }
+    ... on UnexpectedError { message }
   }
 }`,
     { organizationId, text },
   );
   const result = data.createIdea;
-  if (result && "ideaGroup" in result) return { id: null, error: null };
-  const message = result && "message" in result ? result.message : null;
-  return { id: null, error: message ?? "Buffer rejected the idea without a reason." };
+  if (result?.idea) return { id: result.idea.id, error: null };
+  return { id: null, error: result?.message ?? "Buffer rejected the idea without a reason." };
 }
