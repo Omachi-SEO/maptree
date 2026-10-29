@@ -1,7 +1,5 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
-import { useServerFn } from "@tanstack/react-start";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { useState } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -20,33 +18,22 @@ export const Route = createFileRoute("/auth")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  beforeLoad: () => {
-    // Already signed in? Go straight to the tool.
-    return null;
-  },
   component: AuthPage,
 });
 
-function redirectToApp() {
-  return createServerFn({ method: "POST" }).handler(() => null);
-}
+type AuthMode = "signin" | "signup";
 
-function AuthPage() {
-  const goToApp = useServerFn(redirectToApp);
-  void goToApp;
-
-  const [mode, setMode] = useReducerish<"signin" | "signup">("signin");
+export function AuthPage() {
+  const [mode, setMode] = useState<AuthMode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
-  const search = Route.useSearch() as { redirect?: string };
 
   const afterAuth = () => {
-    const target = search.redirect?.startsWith("/") ? search.redirect : "/app";
-    router.navigate({ to: target, replace: true });
+    router.navigate({ to: "/app", replace: true });
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -148,9 +135,4 @@ function AuthPage() {
       </div>
     </div>
   );
-}
-
-// Small local helper to avoid another dependency import.
-function useReducerish<T extends string>(initial: T) {
-  return useState<T>(initial);
 }
