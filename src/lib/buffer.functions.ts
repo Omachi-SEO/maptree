@@ -1,4 +1,4 @@
-import { createServerFn } from "@tanstack/react-start";
+import { createServerFn, getRequest } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -65,6 +65,8 @@ export const startBufferConnect = createServerFn({ method: "POST" })
     const { verifier, challenge } = await pkcePair();
     const state = randomToken(24);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const request = getRequest();
+    const origin = new URL(request.url).origin;
     const { error } = await supabaseAdmin
       .from("buffer_oauth_states")
       .insert({ state, user_id: context.userId, code_verifier: verifier });
@@ -76,7 +78,7 @@ export const startBufferConnect = createServerFn({ method: "POST" })
     // app; the callback route derives it from the current origin.
     const params = new URLSearchParams({
       client_id: config.clientId,
-      redirect_uri: `${process.env.BUFFER_REDIRECT_ORIGIN ?? ""}/api/public/buffer/callback`,
+      redirect_uri: `${origin}/api/public/buffer/callback`,
       response_type: "code",
       scope: BUFFER_SCOPES,
       state,
