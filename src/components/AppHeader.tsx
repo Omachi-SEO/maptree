@@ -1,5 +1,5 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Link2, LogOut, Map as MapIcon, Library, Trash2, Unplug } from "lucide-react";
@@ -16,7 +16,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import { deleteMap, type ContentMapDTO } from "@/lib/maps.functions";
-import { bufferStatus, disconnectBuffer } from "@/lib/buffer.functions";
+import { bufferStatus, disconnectBuffer, startBufferConnect } from "@/lib/buffer.functions";
 
 interface AppHeaderProps {
   email: string | null;
@@ -37,7 +37,11 @@ export function AppHeader({
 }: AppHeaderProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const buffer = useBufferStatus();
+  const buffer = useQuery({
+    queryKey: ["buffer-status"],
+    queryFn: () => bufferStatus(),
+    staleTime: 30_000,
+  });
   const [bufferBusy, setBufferBusy] = useState(false);
 
   const removeMap = useMutation({
@@ -73,7 +77,7 @@ export function AppHeader({
         return;
       }
       if (result.connected) return;
-      const connect = await import("@/lib/buffer.functions").then((m) => m.startBufferConnect({}));
+      const connect = await startBufferConnect({});
       if (connect.authorizeUrl) window.location.href = connect.authorizeUrl;
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not start the Buffer connection.");
@@ -198,9 +202,3 @@ export function AppHeader({
   );
 }
 
-function useBufferStatus() {
-  // Imported lazily to keep the header import-light.
-  const [state, setState] = useState<Awaited<ReturnType<typeof bufferStatus>> | null>(null);
-  void setState;
-  return { data: state };
-}
