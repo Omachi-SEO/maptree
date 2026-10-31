@@ -56,7 +56,7 @@ export const generateMap = createServerFn({ method: "POST" })
       idea: inserted.idea,
       audience: inserted.audience,
       region: inserted.region,
-      tree: inserted.tree as MapTree,
+      tree: inserted.tree as unknown as MapTree,
       researchSource: inserted.research_source === "research" ? "research" : "ai",
       researchNote: inserted.research_note,
       createdAt: inserted.created_at,
@@ -108,7 +108,8 @@ export const getMap = createServerFn({ method: "POST" })
       idea: row.idea,
       audience: row.audience,
       region: row.region,
-      tree: normalizeMapTree(row.tree) ?? { root: { id: "root", label: row.idea, type: "root" }, source: "ai" },
+      tree:
+        normalizeMapTree(row.tree) ?? { root: { id: "root", label: row.idea, type: "root" }, source: "ai" },
       researchSource: row.research_source === "research" ? "research" : "ai",
       researchNote: row.research_note,
       createdAt: row.created_at,
