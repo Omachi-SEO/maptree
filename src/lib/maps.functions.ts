@@ -1,6 +1,8 @@
-import { createServerFn, getRequest } from "@tanstack/react-start";
+import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/start-server-core";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Json } from "@/integrations/supabase/types";
 
 import { buildMapTree } from "./map-generation.server";
 import { normalizeMapTree } from "./map-schema";
@@ -37,7 +39,7 @@ export const generateMap = createServerFn({ method: "POST" })
         idea: data.idea,
         audience: data.audience ?? null,
         region: data.region ?? null,
-        tree,
+        tree: tree as unknown as Json,
         research_source: researchUsed ? "research" : "ai",
         research_note: tree.sourceNote ?? null,
       })

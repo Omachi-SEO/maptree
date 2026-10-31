@@ -13,8 +13,8 @@ export interface MapNode {
   label: string;
   type: NodeType;
   /** One-line angle summary for clusters/leaves. */
-  note?: string;
-  source?: BranchSource;
+  note?: string | undefined;
+  source?: BranchSource | undefined;
   children?: MapNode[];
 }
 
@@ -23,7 +23,7 @@ export interface MapTree {
   /** How the tree was produced: live web research or AI suggestions. */
   source: "research" | "ai";
   /** Short human note when research was unavailable. */
-  sourceNote?: string;
+  sourceNote?: string | undefined;
 }
 
 export interface ContentMap {
@@ -61,19 +61,21 @@ function cleanText(value: unknown, maxLength: number): string | undefined {
 function normalizeNode(raw: unknown, type: NodeType, depth: number): MapNode | null {
   if (!raw || typeof raw !== "object") return null;
   const record = raw as Record<string, unknown>;
-  const label = cleanText(record.label, MAX_LABEL_LENGTH);
+  const label = cleanText(record["label"], MAX_LABEL_LENGTH);
   if (!label) return null;
 
   const node: MapNode = {
-    id: typeof record.id === "string" && record.id ? record.id : freshId(type),
+    id: typeof record["id"] === "string" && record["id"] ? record["id"] : freshId(type),
     label,
     type,
   };
-  const note = cleanText(record.note, MAX_NOTE_LENGTH);
+  const note = cleanText(record["note"], MAX_NOTE_LENGTH);
   if (note) node.note = note;
-  if (record.source === "research" || record.source === "ai") node.source = record.source;
+  if (record["source"] === "research" || record["source"] === "ai") {
+    node.source = record["source"] as BranchSource;
+  }
 
-  const rawChildren = Array.isArray(record.children) ? record.children : [];
+  const rawChildren = Array.isArray(record["children"]) ? record["children"] : [];
   if (type === "root") {
     const clusters = rawChildren
       .map((child) => normalizeNode(child, "cluster", depth + 1))
@@ -102,15 +104,25 @@ function normalizeNode(raw: unknown, type: NodeType, depth: number): MapNode | n
 export function normalizeMapTree(raw: unknown): MapTree | null {
   if (!raw || typeof raw !== "object") return null;
   const record = raw as Record<string, unknown>;
-  const root = normalizeNode(record.root ?? record, "root", 0);
+  const root = normalizeNode(record["root"] ?? record, "root", 0);
   if (!root) return null;
-  const source = record.source === "research" ? "research" : "ai";
+  const source = record["source"] === "research" ? "research" : "ai";
   const tree: MapTree = { root, source };
-  const sourceNote = cleanText(record.sourceNote, 200);
+  const sourceNote = cleanText(record["sourceNote"], 200);
   if (sourceNote) tree.sourceNote = sourceNote;
   return tree;
 }
 
 export function countNodes(node: MapNode): number {
   return 1 + (node.children ?? []).reduce((sum, child) => sum + countNodes(child), 0);
+}
+
+/** Depth-first lookup for a node by id within a tree. */
+export function findNodeById(node: MapNode, id: string): MapNode | null {
+  if (node.id === id) return node;
+  for (const child of node.children ?? []) {
+    const found = findNodeById(child, id);
+    if (found) return found;
+  }
+  return null;
 }

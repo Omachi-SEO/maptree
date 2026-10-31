@@ -1,5 +1,5 @@
 import { createOpenAI } from "@ai-sdk/openai";
-import { streamText, type ModelMessage, type Output } from "ai";
+import { streamText, type ModelMessage, type OutputInterface } from "ai";
 
 const LOVABLE_AIG_RUN_ID_HEADER = "X-Lovable-AIG-Run-ID";
 
@@ -30,7 +30,7 @@ interface ResponsesCallConfig {
   /** Reasoning effort: "low" for fast structural work, "medium" for writing. */
   reasoningEffort?: "low" | "medium" | "high";
   /** Structured output spec (Output.object etc.), when the call returns JSON. */
-  output?: Output<unknown, unknown, never>;
+  output?: OutputInterface<unknown, unknown, never>;
 }
 
 /**

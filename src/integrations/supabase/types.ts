@@ -75,6 +75,7 @@ export type Database = {
           id: string
           idea: string
           region: string | null
+          research_note: string | null
           research_source: string
           tree: Json
           user_id: string
@@ -85,6 +86,7 @@ export type Database = {
           id?: string
           idea: string
           region?: string | null
+          research_note?: string | null
           research_source?: string
           tree: Json
           user_id: string
@@ -95,6 +97,7 @@ export type Database = {
           id?: string
           idea?: string
           region?: string | null
+          research_note?: string | null
           research_source?: string
           tree?: Json
           user_id?: string

@@ -1,4 +1,5 @@
-import { createServerFn, getRequest } from "@tanstack/react-start";
+import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/start-server-core";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -38,7 +39,7 @@ async function readConnection(userId: string): Promise<BufferConnectionInfo> {
   if (!data) return { connected: false, channels: [], organizationId: null };
   return {
     connected: true,
-    channels: Array.isArray(data.channels) ? (data.channels as BufferChannel[]) : [],
+    channels: Array.isArray(data.channels) ? (data.channels as unknown as BufferChannel[]) : [],
     organizationId: data.organization_id ?? null,
   };
 }
