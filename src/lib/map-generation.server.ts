@@ -6,25 +6,19 @@ import { Output, jsonSchema } from "ai";
 
 import { createResponsesCall } from "./ai-gateway.server";
 import { perplexitySearch, type ResearchResult } from "./research.server";
-import { normalizeMapTree, type MapNode, type MapTree } from "./map-schema";
+import { type MapNode, type MapTree } from "./map-schema";
 
 const AI_MODEL = "openai/gpt-6-astra";
 const GATEWAY_BASE_URL = "https://ai.gateway.lovable.dev/v1";
 
 function requireApiKey(): string {
-  const key = process.env.LOVABLE_API_KEY;
+  const key = process.env["LOVABLE_API_KEY"];
   if (!key) throw new Error("The AI service is not configured yet.");
   return key;
 }
 
 /** Strict-compatible JSON schema for the generated fan-out clusters. */
-const fanOutSchema = jsonSchema<{
-  clusters: Array<{
-    label: string;
-    note: string | null;
-    questions: Array<{ label: string; note: string | null }>;
-  }>;
-}>({
+const fanOutSchema = jsonSchema({
   type: "object",
   properties: {
     clusters: {
@@ -56,10 +50,18 @@ const fanOutSchema = jsonSchema<{
   additionalProperties: false,
 });
 
+interface ParsedFanOut {
+  clusters: Array<{
+    label: string;
+    note: string | null;
+    questions: Array<{ label: string; note: string | null }>;
+  }>;
+}
+
 function buildFanOutMessages(input: {
   idea: string;
-  audience?: string;
-  region?: string;
+  audience?: string | undefined;
+  region?: string | undefined;
   research: ResearchResult | null;
 }): { instructions: string; messages: Parameters<typeof createResponsesCall>[2] } {
   const context = [
@@ -103,15 +105,9 @@ function normalizeForMatch(value: string): string {
 
 function assembleTree(
   idea: string,
-  parsed: {
-    clusters: Array<{
-      label: string;
-      note: string | null;
-      questions: Array<{ label: string; note: string | null }>;
-    }>;
-  },
+  parsed: ParsedFanOut,
   research: ResearchResult | null,
-): MapTree | null {
+): MapTree {
   const researchTitles = (research?.titles ?? []).map(normalizeForMatch);
 
   const root: MapNode = {
@@ -121,29 +117,32 @@ function assembleTree(
     children: parsed.clusters.slice(0, 6).map((cluster, clusterIndex) => {
       const clusterLabel = normalizeForMatch(cluster.label);
       const clusterDerivedFromResearch = researchTitles.some((title) => title === clusterLabel);
-      return {
+      const leaves: MapNode[] = cluster.questions.slice(0, 4).map((question, leafIndex) => {
+        const meaningfulWords = question.label
+          .toLowerCase()
+          .split(/\s+/)
+          .filter((word) => word.length > 4);
+        const leafDerived =
+          meaningfulWords.length > 0 &&
+          researchTitles.some((title) => meaningfulWords.some((word) => title.includes(word)));
+        const leaf: MapNode = {
+          id: `leaf-${clusterIndex + 1}-${leafIndex + 1}`,
+          label: question.label,
+          type: "leaf",
+          source: leafDerived ? "research" : "ai",
+        };
+        if (question.note) leaf.note = question.note;
+        return leaf;
+      });
+      const clusterNode: MapNode = {
         id: `cluster-${clusterIndex + 1}`,
         label: cluster.label,
-        type: "cluster" as const,
-        note: cluster.note ?? undefined,
-        source: clusterDerivedFromResearch ? ("research" as const) : ("ai" as const),
-        children: cluster.questions.slice(0, 4).map((question, leafIndex) => {
-          const meaningfulWords = question.label
-            .toLowerCase()
-            .split(/\s+/)
-            .filter((word) => word.length > 4);
-          const leafDerived =
-            meaningfulWords.length > 0 &&
-            researchTitles.some((title) => meaningfulWords.some((word) => title.includes(word)));
-          return {
-            id: `leaf-${clusterIndex + 1}-${leafIndex + 1}`,
-            label: question.label,
-            type: "leaf" as const,
-            note: question.note ?? undefined,
-            source: leafDerived ? ("research" as const) : ("ai" as const),
-          };
-        }),
+        type: "cluster",
+        source: clusterDerivedFromResearch ? "research" : "ai",
+        children: leaves,
       };
+      if (cluster.note) clusterNode.note = cluster.note;
+      return clusterNode;
     }),
   };
 
@@ -162,11 +161,15 @@ export interface GeneratedMap {
 
 export async function buildMapTree(
   request: Request,
-  input: { idea: string; audience?: string; region?: string },
+  input: { idea: string; audience?: string | undefined; region?: string | undefined },
 ): Promise<GeneratedMap> {
   const apiKey = requireApiKey();
 
-  const searchQuery = [input.idea, input.audience ? `for ${input.audience}` : null, "questions how to challenges"]
+  const searchQuery = [
+    input.idea,
+    input.audience ? `for ${input.audience}` : null,
+    "questions how to challenges",
+  ]
     .filter(Boolean)
     .join(" ");
   const research = await perplexitySearch(searchQuery, 10);
@@ -185,30 +188,24 @@ export async function buildMapTree(
     instructions,
   );
 
-  let parsed: Awaited<ReturnType<typeof fanOutSchema.parseAsync>> | undefined;
+  let parsed: ParsedFanOut;
   try {
-    parsed = await result.output;
+    parsed = (await result.output) as unknown as ParsedFanOut;
   } catch (error) {
     console.error("AI fan-out generation failed:", error);
     throw new Error("The AI mapper could not build this map. Please try again in a moment.");
   }
 
-  const fallbackTree = normalizeMapTree({ root: { label: input.idea, children: parsed?.clusters ?? [] }, source: research ? "research" : "ai" });
-  const assembled = parsed ? assembleTree(input.idea, parsed, research) : null;
-  const tree = assembled ?? fallbackTree;
-  if (!tree) {
-    throw new Error("The AI mapper returned an unusable map. Please try again.");
-  }
-  return { tree, researchUsed: Boolean(research) };
+  return { tree: assembleTree(input.idea, parsed, research), researchUsed: Boolean(research) };
 }
 
 export interface PostRequest {
   idea: string;
   nodeLabel: string;
-  nodeNote?: string;
+  nodeNote?: string | undefined;
   platform: string;
-  audience?: string;
-  region?: string;
+  audience?: string | undefined;
+  region?: string | undefined;
 }
 
 const PLATFORM_GUIDES: Record<string, string> = {
@@ -222,7 +219,9 @@ const PLATFORM_GUIDES: Record<string, string> = {
 export async function generatePostText(request: Request, input: PostRequest): Promise<string> {
   const apiKey = requireApiKey();
   const platformKey = input.platform.toLowerCase();
-  const guide = PLATFORM_GUIDES[platformKey] ?? "Social media post: concise, conversational, with one clear takeaway.";
+  const guide =
+    PLATFORM_GUIDES[platformKey] ??
+    "Social media post: concise, conversational, with one clear takeaway.";
 
   const instructions = [
     "You write social media posts that directly address a specific angle of an idea.",

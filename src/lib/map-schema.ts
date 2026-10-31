@@ -23,7 +23,7 @@ export interface MapTree {
   /** How the tree was produced: live web research or AI suggestions. */
   source: "research" | "ai";
   /** Short human note when research was unavailable. */
-  sourceNote?: string;
+  sourceNote?: string | undefined;
 }
 
 export interface ContentMap {
