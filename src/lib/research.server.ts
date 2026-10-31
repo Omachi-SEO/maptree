@@ -11,8 +11,8 @@ export interface ResearchResult {
 }
 
 export async function perplexitySearch(query: string, maxResults = 8): Promise<ResearchResult | null> {
-  const lovableKey = process.env.LOVABLE_API_KEY;
-  const perplexityKey = process.env.PERPLEXITY_API_KEY;
+  const lovableKey = process.env["LOVABLE_API_KEY"];
+  const perplexityKey = process.env["PERPLEXITY_API_KEY"];
   if (!lovableKey || !perplexityKey) return null;
 
   try {
