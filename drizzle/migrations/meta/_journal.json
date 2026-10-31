@@ -15,6 +15,13 @@
       "when": 1793146238638,
       "tag": "0001_add_buffer_token_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793426232580,
+      "tag": "0002_add_research_note_column",
+      "breakpoints": true
     }
   ]
 }
