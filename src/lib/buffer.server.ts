@@ -20,8 +20,8 @@ export interface BufferClientConfig {
 }
 
 export function bufferClientConfig(): BufferClientConfig | null {
-  const clientId = process.env.BUFFER_CLIENT_ID;
-  const clientSecret = process.env.BUFFER_CLIENT_SECRET;
+  const clientId = process.env["BUFFER_CLIENT_ID"];
+  const clientSecret = process.env["BUFFER_CLIENT_SECRET"];
   if (!clientId || !clientSecret) return null;
   return { clientId, clientSecret };
 }
