@@ -114,3 +114,13 @@ export function normalizeMapTree(raw: unknown): MapTree | null {
 export function countNodes(node: MapNode): number {
   return 1 + (node.children ?? []).reduce((sum, child) => sum + countNodes(child), 0);
 }
+
+/** Depth-first lookup for a node by id within a tree. */
+export function findNodeById(node: MapNode, id: string): MapNode | null {
+  if (node.id === id) return node;
+  for (const child of node.children ?? []) {
+    const found = findNodeById(child, id);
+    if (found) return found;
+  }
+  return null;
+}
