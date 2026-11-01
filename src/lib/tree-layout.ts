@@ -9,8 +9,8 @@ export interface PositionedNode {
   id: string;
   label: string;
   type: NodeType;
-  note?: string;
-  source?: BranchSource;
+  note?: string | undefined;
+  source?: BranchSource | undefined;
   x: number;
   y: number;
   width: number;
