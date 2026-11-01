@@ -9,8 +9,8 @@ export interface PositionedNode {
   id: string;
   label: string;
   type: NodeType;
-  note?: string;
-  source?: BranchSource;
+  note?: string | undefined;
+  source?: BranchSource | undefined;
   x: number;
   y: number;
   width: number;
@@ -55,7 +55,7 @@ export function layoutTree(root: MapNode, collapsedIds: ReadonlySet<string>): Tr
     const type = node.type;
     const width = NODE_WIDTH[type];
     const height = estimateHeight(node.label, type);
-    const x = COLUMN_X[Math.min(depth, COLUMN_X.length - 1)];
+    const x = COLUMN_X[Math.min(depth, COLUMN_X.length - 1)] ?? 0;
     const children = node.children ?? [];
     const collapsed = collapsedIds.has(node.id) && children.length > 0;
     const visibleChildren = collapsed ? [] : children;
@@ -80,8 +80,8 @@ export function layoutTree(root: MapNode, collapsedIds: ReadonlySet<string>): Tr
       });
     } else {
       for (const child of visibleChildren) walk(child, depth + 1, node.id);
-      const childTop = tops.get(visibleChildren[0].id)!.top;
-      const lastChild = tops.get(visibleChildren[visibleChildren.length - 1].id)!;
+      const childTop = tops.get(visibleChildren[0]!.id)!.top;
+      const lastChild = tops.get(visibleChildren[visibleChildren.length - 1]!.id)!;
       const centerY = (childTop + lastChild.top + lastChild.height) / 2;
       const top = Math.max(CANVAS_PADDING * 0.4, centerY - height / 2);
       tops.set(node.id, { top, height });
@@ -125,7 +125,7 @@ export function layoutTree(root: MapNode, collapsedIds: ReadonlySet<string>): Tr
   return {
     nodes: positioned,
     edges,
-    width: COLUMN_X[2] + NODE_WIDTH.leaf + CANVAS_PADDING * 2,
+    width: (COLUMN_X[2] ?? 0) + NODE_WIDTH.leaf + CANVAS_PADDING * 2,
     height: cursor - ROW_GAP + CANVAS_PADDING,
   };
 }
