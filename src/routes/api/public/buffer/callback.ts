@@ -68,7 +68,7 @@ export const Route = createFileRoute("/api/public/buffer/callback")({
                 access_token: tokens.accessToken,
                 refresh_token: tokens.refreshToken,
                 token_type: "Bearer",
-                channels,
+                channels: channels as unknown as Json,
                 organization_id: organizationId,
                 expires_at: expiresAt,
                 updated_at: new Date().toISOString(),

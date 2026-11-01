@@ -93,8 +93,8 @@ function AppPage() {
     }
     mapMutation.mutate({
       idea: idea.trim(),
-      audience: audience.trim() || undefined,
-      region: region.trim() || undefined,
+      ...(audience.trim() ? { audience: audience.trim() } : {}),
+      ...(region.trim() ? { region: region.trim() } : {}),
     });
   };
 
@@ -429,7 +429,7 @@ function groupByNode(posts: SavedPostDTO[]): Record<string, SavedPostDTO[]> {
   const grouped: Record<string, SavedPostDTO[]> = {};
   for (const post of posts) {
     grouped[post.nodeLabel] = grouped[post.nodeLabel] ?? [];
-    grouped[post.nodeLabel].push(post);
+    (grouped[post.nodeLabel] ??= []).push(post);
   }
   return grouped;
 }
