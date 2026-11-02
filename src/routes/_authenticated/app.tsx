@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -41,6 +41,7 @@ export const Route = createFileRoute("/_authenticated/app")({
 
 function AppPage() {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const search = Route.useSearch();
   const maps = useQuery({ queryKey: ["maps"], queryFn: () => listMaps() });
   const buffer = useQuery({ queryKey: ["buffer-status"], queryFn: () => bufferStatus() });
@@ -69,6 +70,9 @@ function AppPage() {
     };
     const message = messages[search.buffer];
     if (message) toast[search.buffer === "connected" ? "success" : "error"](message.title, { description: message.description });
+    if (search.buffer === "connected") void queryClient.invalidateQueries({ queryKey: ["buffer-status"] });
+    void router.navigate({ to: "/app", search: {}, replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search.buffer]);
 
   const mapMutation = useMutation({

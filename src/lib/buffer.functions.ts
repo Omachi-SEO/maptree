@@ -10,6 +10,7 @@ import {
   bufferClientConfig,
   pkcePair,
   randomToken,
+  refreshAccessToken,
   fetchOrganizations,
   fetchChannels,
   createBufferDraft,
@@ -33,15 +34,48 @@ async function readConnection(userId: string): Promise<BufferConnectionInfo> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data } = await supabaseAdmin
     .from("buffer_connections")
-    .select("access_token, channels, organization_id, expires_at, refresh_token")
+    .select("access_token, refresh_token, expires_at, channels, organization_id")
     .eq("user_id", userId)
     .maybeSingle();
   if (!data) return { connected: false, channels: [], organizationId: null };
-  return {
-    connected: true,
-    channels: Array.isArray(data.channels) ? (data.channels as unknown as BufferChannel[]) : [],
-    organizationId: data.organization_id ?? null,
-  };
+
+  const asChannels = (): BufferChannel[] =>
+    Array.isArray(data.channels) ? (data.channels as unknown as BufferChannel[]) : [];
+
+  // Access tokens are short-lived; renew via the refresh token when due.
+  const expiresAt = data.expires_at ? new Date(data.expires_at).getTime() : null;
+  const dueForRefresh = expiresAt !== null && expiresAt - Date.now() < 60_000;
+  if (dueForRefresh) {
+    const config = bufferClientConfig();
+    if (config && data.refresh_token) {
+      try {
+        const tokens = await refreshAccessToken(config, data.refresh_token);
+        await supabaseAdmin
+          .from("buffer_connections")
+          .update({
+            access_token: tokens.accessToken,
+            refresh_token: tokens.refreshToken,
+            expires_at: tokens.expiresIn
+              ? new Date(Date.now() + tokens.expiresIn * 1000).toISOString()
+              : null,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("user_id", userId);
+        return { connected: true, channels: asChannels(), organizationId: data.organization_id ?? null };
+      } catch (error) {
+        console.error("Refreshing Buffer access token failed:", error);
+        // The token cannot be renewed: drop the stale connection so the UI
+        // shows Connect again and the user can re-authorise.
+        await supabaseAdmin.from("buffer_connections").delete().eq("user_id", userId);
+        return { connected: false, channels: [], organizationId: null };
+      }
+    }
+    // Expired and nothing to renew it with.
+    await supabaseAdmin.from("buffer_connections").delete().eq("user_id", userId);
+    return { connected: false, channels: [], organizationId: null };
+  }
+
+  return { connected: true, channels: asChannels(), organizationId: data.organization_id ?? null };
 }
 
 export const bufferStatus = createServerFn({ method: "POST" })
