@@ -11,8 +11,8 @@ export const BUFFER_AUTHORIZE_URL = "https://auth.buffer.com/auth";
 export const BUFFER_TOKEN_URL = "https://auth.buffer.com/token";
 export const BUFFER_API_URL = "https://api.buffer.com";
 
-export const BUFFER_SCOPES =
-  "posts:write posts:read ideas:read ideas:write account:read account:write offline_access";
+// Minimum permissions to save generated drafts and ideas into Buffer.
+export const BUFFER_SCOPES = "posts:write ideas:write account:read offline_access";
 
 export interface BufferClientConfig {
   clientId: string;
@@ -82,6 +82,39 @@ export async function exchangeCodeForTokens(
   return {
     accessToken: data.access_token,
     refreshToken: data.refresh_token ?? null,
+    expiresIn: typeof data.expires_in === "number" ? data.expires_in : null,
+  };
+}
+
+/** Exchange a refresh token for a fresh access token (offline_access scope). */
+export async function refreshAccessToken(
+  config: BufferClientConfig,
+  refreshToken: string,
+): Promise<BufferTokens> {
+  const body = new URLSearchParams({
+    client_id: config.clientId,
+    client_secret: config.clientSecret,
+    grant_type: "refresh_token",
+    refresh_token: refreshToken,
+  });
+  const response = await fetch(BUFFER_TOKEN_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body,
+  });
+  if (!response.ok) {
+    const text = await response.text();
+    throw new Error(`Buffer token refresh failed [${response.status}]: ${text.slice(0, 300)}`);
+  }
+  const data = (await response.json()) as {
+    access_token?: string;
+    refresh_token?: string;
+    expires_in?: number;
+  };
+  if (!data.access_token) throw new Error("Buffer token refresh returned no access token.");
+  return {
+    accessToken: data.access_token,
+    refreshToken: data.refresh_token ?? refreshToken,
     expiresIn: typeof data.expires_in === "number" ? data.expires_in : null,
   };
 }
