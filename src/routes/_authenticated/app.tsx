@@ -69,6 +69,9 @@ function AppPage() {
     };
     const message = messages[search.buffer];
     if (message) toast[search.buffer === "connected" ? "success" : "error"](message.title, { description: message.description });
+    if (search.buffer === "connected") void queryClient.invalidateQueries({ queryKey: ["buffer-status"] });
+    void router.navigate({ to: "/app", search: {}, replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search.buffer]);
 
   const mapMutation = useMutation({
