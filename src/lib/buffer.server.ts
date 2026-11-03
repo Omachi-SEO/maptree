@@ -61,12 +61,13 @@ export async function exchangeCodeForTokens(
 ): Promise<BufferTokens> {
   const body = new URLSearchParams({
     client_id: config.clientId,
-    client_secret: config.clientSecret,
     grant_type: "authorization_code",
     code,
     redirect_uri: redirectUri,
     code_verifier: codeVerifier,
   });
+  // Public clients must NOT send a client_secret (PKCE alone authenticates them).
+  if (config.clientSecret) body.set("client_secret", config.clientSecret);
   const response = await fetch(BUFFER_TOKEN_URL, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -96,10 +97,10 @@ export async function refreshAccessToken(
 ): Promise<BufferTokens> {
   const body = new URLSearchParams({
     client_id: config.clientId,
-    client_secret: config.clientSecret,
     grant_type: "refresh_token",
     refresh_token: refreshToken,
   });
+  if (config.clientSecret) body.set("client_secret", config.clientSecret);
   const response = await fetch(BUFFER_TOKEN_URL, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },

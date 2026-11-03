@@ -72,7 +72,7 @@ export function AppHeader({
       const result = await bufferStatus();
       if (!result.configured) {
         toast.error(
-          "Buffer isn't configured for this tool yet — a Buffer developer app (client ID + secret) is needed.",
+          "Buffer isn't configured for this tool yet — a Buffer developer app Client ID is needed.",
         );
         return;
       }
