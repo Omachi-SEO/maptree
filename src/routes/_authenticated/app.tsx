@@ -65,7 +65,7 @@ function AppPage() {
       error: { title: "Buffer connection failed", description: "Please try connecting again." },
       notconfigured: {
         title: "Buffer isn't configured",
-        description: "A Buffer developer app (client ID and secret) must be set up first.",
+        description: "A Buffer developer app Client ID must be set up first.",
       },
     };
     const message = messages[search.buffer];

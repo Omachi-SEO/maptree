@@ -16,13 +16,16 @@ export const BUFFER_SCOPES = "posts:write ideas:write account:read offline_acces
 
 export interface BufferClientConfig {
   clientId: string;
-  clientSecret: string;
+  /** Public clients have no secret; confidential clients (if ever used) do. */
+  clientSecret: string | null;
 }
 
+// Public client: Buffer apps registered as "Public client (no client secret)"
+// authenticate with the PKCE code_verifier alone.
 export function bufferClientConfig(): BufferClientConfig | null {
   const clientId = process.env["BUFFER_CLIENT_ID"];
-  const clientSecret = process.env["BUFFER_CLIENT_SECRET"];
-  if (!clientId || !clientSecret) return null;
+  if (!clientId) return null;
+  const clientSecret = process.env["BUFFER_CLIENT_SECRET"] || null;
   return { clientId, clientSecret };
 }
 
@@ -58,12 +61,13 @@ export async function exchangeCodeForTokens(
 ): Promise<BufferTokens> {
   const body = new URLSearchParams({
     client_id: config.clientId,
-    client_secret: config.clientSecret,
     grant_type: "authorization_code",
     code,
     redirect_uri: redirectUri,
     code_verifier: codeVerifier,
   });
+  // Public clients must NOT send a client_secret (PKCE alone authenticates them).
+  if (config.clientSecret) body.set("client_secret", config.clientSecret);
   const response = await fetch(BUFFER_TOKEN_URL, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -93,10 +97,10 @@ export async function refreshAccessToken(
 ): Promise<BufferTokens> {
   const body = new URLSearchParams({
     client_id: config.clientId,
-    client_secret: config.clientSecret,
     grant_type: "refresh_token",
     refresh_token: refreshToken,
   });
+  if (config.clientSecret) body.set("client_secret", config.clientSecret);
   const response = await fetch(BUFFER_TOKEN_URL, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
