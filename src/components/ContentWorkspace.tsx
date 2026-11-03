@@ -287,7 +287,7 @@ export function ContentWorkspace({ mapId, idea, audience, region, node, onClose 
           </p>
           {!configured ? (
             <p className="text-sm text-muted-foreground">
-              Buffer isn't connected to this tool yet. A Buffer developer app (client ID and secret) must be
+              Buffer isn't connected to this tool yet. A Buffer developer app Client ID must be
               configured before accounts can be linked.
             </p>
           ) : !connected ? (
