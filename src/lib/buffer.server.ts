@@ -173,7 +173,7 @@ export async function fetchChannels(
     channels: BufferChannel[] | null;
   }>(
     accessToken,
-    `query GetChannels($organizationId: String!) {
+    `query GetChannels($organizationId: OrganizationId!) {
   channels(input: { organizationId: $organizationId }) {
     id
     name
