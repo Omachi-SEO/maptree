@@ -200,7 +200,7 @@ export async function createBufferDraft(
     createPost: { post: { id: string } | null; message?: string } | null;
   }>(
     accessToken,
-    `mutation SaveDraftPost($channelId: ID!, $text: String) {
+    `mutation SaveDraftPost($channelId: ChannelId!, $text: String) {
   createPost(input: { channelId: $channelId, text: $text, schedulingType: automatic, mode: addToQueue, saveToDraft: true }) {
     ... on PostActionSuccess {
       post { id }
@@ -229,14 +229,21 @@ export async function createBufferIdea(
   text: string,
 ): Promise<BufferIdeaResult> {
   const data = await bufferGraphql<{
-    createIdea: { idea: { id: string } | null; message?: string } | null;
+    createIdea: {
+  id?: string;
+  idea?: { id: string } | null;
+  message?: string;
+} | null;
   }>(
     accessToken,
     `mutation SaveIdea($organizationId: ID!, $text: String) {
   createIdea(input: { organizationId: $organizationId, content: { text: $text, aiAssisted: true } }) {
-    ... on IdeaResponse {
-      idea { id }
-    }
+    ... on Idea {
+  id
+}
+... on IdeaResponse {
+  idea { id }
+}
     ... on LimitReachedError { message }
     ... on UnauthorizedError { message }
     ... on UnexpectedError { message }
@@ -245,6 +252,7 @@ export async function createBufferIdea(
     { organizationId, text },
   );
   const result = data.createIdea;
-  if (result?.idea) return { id: result.idea.id, error: null };
+  const ideaId = result?.id ?? result?.idea?.id;
+if (ideaId) return { id: ideaId, error: null };
   return { id: null, error: result?.message ?? "Buffer rejected the idea without a reason." };
 }
