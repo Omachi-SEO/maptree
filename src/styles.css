@@ -169,3 +169,66 @@
     transform: translateY(-1px);
   }
 }
+/* Map Tree landing page background */
+
+.map-tree-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.22;
+}
+
+.map-tree-background svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+
+.map-tree-background .tree-branches path {
+  fill: none;
+  stroke: var(--purple);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.45;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 2;
+}
+/* Give the leaves their own filled appearance */
+.map-tree-background .tree-leaves path {
+  fill: var(--purple);
+  stroke: var(--purple);
+  stroke-width: 1.5;
+  opacity: 0.5;
+}
+
+/* Reveal branches as the visitor scrolls */
+@supports (animation-timeline: scroll()) {
+  .map-tree-background .tree-branches path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: grow-tree linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 0% 75%;
+  }
+
+  .map-tree-background .tree-leaves path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: grow-tree linear both;
+    animation-timeline: scroll(root block);
+    animation-range: 35% 85%;
+  }
+
+  @keyframes grow-tree {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+
+
