@@ -1,12 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Network, PenLine, Send } from "lucide-react";
-
+import { Network, PenLine, Send, Leaf } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Content Map Tree — turn one idea into a tree of posts" },
+      { title: "Map Tree — turn one idea into a tree of posts" },
       {
         name: "description",
         content:
@@ -30,9 +29,20 @@ function LandingPage() {
     <div className="flex min-h-screen flex-col bg-background">
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-5 sm:px-6">
         <div className="flex items-center gap-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary text-lg">🌱</span>
-          <span className="font-display text-lg font-semibold text-foreground">Content Map Tree</span>
-        </div>
+  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-secondary text-lg">
+    🌱
+  </span>
+  <span className="font-display text-lg font-semibold text-foreground">
+    Map Tr
+    <span className="relative inline-block">
+      ee
+      <Leaf
+        className="absolute -bottom-1 -right-1 h-3 w-3 rotate-[-35deg] text-green-700"
+        aria-hidden="true"
+      />
+    </span>
+  </span>
+</div>
         <Button asChild className="rounded-xl">
           <Link to="/auth" className="no-underline">
             Start mapping
@@ -89,7 +99,7 @@ function LandingPage() {
       </main>
 
       <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
-        Content Map Tree · works with your Buffer account
+        Map Tree · works with your Buffer account
       </footer>
     </div>
   );
