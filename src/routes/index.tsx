@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Network, PenLine, Send, Leaf } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
@@ -24,6 +25,197 @@ export const Route = createFileRoute("/")({
   component: LandingPage,
 });
 
+function IdeaJourney() {
+  const steps = [
+    {
+      title: "Start with an idea",
+      description: "Begin with a thought, topic, question or problem you want to explore.",
+      detail: "Your starting point can be as simple or as specific as you like.",
+    },
+    {
+      title: "Explore the branches",
+      description: "Discover related questions, perspectives and directions your idea could take.",
+      detail: "See how one idea connects to other useful ideas and possibilities.",
+    },
+    {
+      title: "Develop your ideas",
+      description: "Select the branches that interest you and refine them into stronger thoughts.",
+      detail: "Build on the angles that matter to you. Keep exploring or narrow your focus.",
+    },
+    {
+      title: "Create your content",
+      description: "Turn the ideas you've developed into content in the way you choose.",
+      detail: "You decide what to create, which format to use and where it belongs.",
+    },
+  ];
+
+  const [active, setActive] = useState(0);
+
+  return (
+    <section className="mt-20 w-full text-left">
+      <div className="mx-auto max-w-2xl text-center">
+        <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+          From one idea to many possibilities
+        </h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Explore how an idea takes shape with Map Tree.
+        </p>
+      </div>
+
+      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {steps.map((step, index) => (
+          <button
+            key={step.title}
+            type="button"
+            onClick={() => setActive(index)}
+            aria-pressed={active === index}
+            className={`rounded-2xl border p-4 text-left transition-all ${
+              active === index
+                ? "border-purple bg-purple-mist shadow-node"
+                : "border-border bg-card hover:border-purple/40"
+            }`}
+          >
+            <span className="text-xs font-semibold text-purple">
+              0{index + 1}
+            </span>
+            <p className="mt-2 text-sm font-semibold text-foreground">
+              {step.title}
+            </p>
+          </button>
+        ))}
+      </div>
+
+      <div
+        aria-live="polite"
+        className="mt-4 rounded-3xl border border-border bg-card p-6 shadow-node"
+      >
+        <h3 className="font-display text-lg font-semibold text-foreground">
+          {steps[active].title}
+        </h3>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          {steps[active].description}
+        </p>
+        <p className="mt-2 text-sm leading-relaxed text-foreground">
+          {steps[active].detail}
+        </p>
+
+        <div className="mt-5 flex items-center justify-between">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={active === 0}
+            onClick={() => setActive((current) => current - 1)}
+          >
+            Previous
+          </Button>
+          <span className="text-xs text-muted-foreground">
+            Step {active + 1} of {steps.length}
+          </span>
+          <Button
+            size="sm"
+            disabled={active === steps.length - 1}
+            onClick={() => setActive((current) => current + 1)}
+          >
+            Next
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}
+function IdeaJourney() {
+  const steps = [
+    {
+      title: "Start with an idea",
+      description: "Begin with a thought, topic, question or problem you want to explore.",
+    },
+    {
+      title: "Explore the branches",
+      description: "Discover related questions, perspectives and directions your idea could take.",
+    },
+    {
+      title: "Develop your ideas",
+      description: "Follow the branches that interest you and build on the ideas worth exploring.",
+    },
+    {
+      title: "Create your content",
+      description: "Turn your developed ideas into content. You decide the format and where it belongs.",
+    },
+  ];
+
+  const [active, setActive] = useState(0);
+
+  return (
+    <section className="mt-20 w-full text-left">
+      <div className="text-center">
+        <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+          How it works
+        </h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          One idea can take you in many directions.
+        </p>
+      </div>
+
+      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {steps.map((step, index) => (
+          <button
+            key={step.title}
+            type="button"
+            onClick={() => setActive(index)}
+            aria-pressed={active === index}
+            className={`rounded-2xl border p-4 text-left transition-all ${
+              active === index
+                ? "border-purple bg-purple-mist shadow-node"
+                : "border-border bg-card hover:border-purple/40"
+            }`}
+          >
+            <span className="text-xs font-semibold text-purple">
+              0{index + 1}
+            </span>
+            <p className="mt-2 text-sm font-semibold text-foreground">
+              {step.title}
+            </p>
+          </button>
+        ))}
+      </div>
+
+      <div
+        aria-live="polite"
+        className="mt-4 rounded-3xl border border-border bg-card p-6 shadow-node"
+      >
+        <h3 className="font-display text-lg font-semibold text-foreground">
+          {steps[active].title}
+        </h3>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          {steps[active].description}
+        </p>
+
+        <div className="mt-5 flex items-center justify-between">
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={active === 0}
+            onClick={() => setActive((current) => current - 1)}
+          >
+            Previous
+          </Button>
+
+          <span className="text-xs text-muted-foreground">
+            Step {active + 1} of {steps.length}
+          </span>
+
+          <Button
+            size="sm"
+            disabled={active === steps.length - 1}
+            onClick={() => setActive((current) => current + 1)}
+          >
+            Next
+          </Button>
+        </div>
+      </div>
+    </section>
+  );
+}
 function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
@@ -96,6 +288,28 @@ function LandingPage() {
             </div>
           ))}
         </div>
+        <section className="mt-20 w-full max-w-3xl text-center">
+  <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+    What is Map Tree?
+  </h2>
+
+  <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
+    Map Tree is a space to explore, organise and develop social content ideas.
+    Start with one thought and discover the different directions it can take.
+  </p>
+</section>
+        <section className="mt-12 w-full max-w-3xl text-center">
+          <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+            Why Map Tree?
+          </h2>
+
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
+            Good ideas can lead to more ideas, but it is easy to lose track
+            of them. Map Tree helps you explore connections, organise your
+            thinking and find new directions worth developing.
+          </p>
+        </section>
+        <IdeaJourney />
       </main>
 
       <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
