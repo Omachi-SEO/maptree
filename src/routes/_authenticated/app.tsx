@@ -180,7 +180,7 @@ function AppPage() {
           </div>
 
           {selectedNode ? (
-            <div className="fixed inset-x-2 bottom-2 top-16 z-40 lg:static lg:inset-auto lg:z-auto lg:h-auto lg:w-[430px] lg:shrink-0">
+            <div className="fixed inset-x-2 bottom-2 top-16 z-40 lg:static lg:inset-auto lg:z-auto lg:h-auto lg:w-107.5 lg:shrink-0">
               <ContentWorkspace
                 mapId={activeMap.id}
                 idea={activeMap.idea}
