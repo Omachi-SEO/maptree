@@ -130,7 +130,7 @@ function MapNodeCard({ node, selected, onSelect, onToggleCollapse }: MapNodeCard
       >
         {node.type === "root" ? (
           <span className="rounded-full bg-purple-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-purple-ink">
-            Original idea
+            Root idea
           </span>
         ) : null}
         <span
