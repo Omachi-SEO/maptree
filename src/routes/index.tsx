@@ -51,7 +51,11 @@ function IdeaJourney() {
 
   const [active, setActive] = useState(0);
 
-  return (
+const currentStep = steps[active];
+
+if (!currentStep) return null;
+
+return (
     <section className="mt-20 w-full text-left">
       <div className="mx-auto max-w-2xl text-center">
         <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
@@ -90,13 +94,13 @@ function IdeaJourney() {
         className="mt-4 rounded-3xl border border-border bg-card p-6 shadow-node"
       >
         <h3 className="font-display text-lg font-semibold text-foreground">
-          {steps[active].title}
+          currentStep.title
         </h3>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          {steps[active].description}
+          currentStep.description
         </p>
         <p className="mt-2 text-sm leading-relaxed text-foreground">
-          {steps[active].detail}
+          currentStep.detail
         </p>
 
         <div className="mt-5 flex items-center justify-between">
@@ -123,99 +127,7 @@ function IdeaJourney() {
     </section>
   );
 }
-function IdeaJourney() {
-  const steps = [
-    {
-      title: "Start with an idea",
-      description: "Begin with a thought, topic, question or problem you want to explore.",
-    },
-    {
-      title: "Explore the branches",
-      description: "Discover related questions, perspectives and directions your idea could take.",
-    },
-    {
-      title: "Develop your ideas",
-      description: "Follow the branches that interest you and build on the ideas worth exploring.",
-    },
-    {
-      title: "Create your content",
-      description: "Turn your developed ideas into content. You decide the format and where it belongs.",
-    },
-  ];
 
-  const [active, setActive] = useState(0);
-
-  return (
-    <section className="mt-20 w-full text-left">
-      <div className="text-center">
-        <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
-          How it works
-        </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          One idea can take you in many directions.
-        </p>
-      </div>
-
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {steps.map((step, index) => (
-          <button
-            key={step.title}
-            type="button"
-            onClick={() => setActive(index)}
-            aria-pressed={active === index}
-            className={`rounded-2xl border p-4 text-left transition-all ${
-              active === index
-                ? "border-purple bg-purple-mist shadow-node"
-                : "border-border bg-card hover:border-purple/40"
-            }`}
-          >
-            <span className="text-xs font-semibold text-purple">
-              0{index + 1}
-            </span>
-            <p className="mt-2 text-sm font-semibold text-foreground">
-              {step.title}
-            </p>
-          </button>
-        ))}
-      </div>
-
-      <div
-        aria-live="polite"
-        className="mt-4 rounded-3xl border border-border bg-card p-6 shadow-node"
-      >
-        <h3 className="font-display text-lg font-semibold text-foreground">
-          {steps[active].title}
-        </h3>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          {steps[active].description}
-        </p>
-
-        <div className="mt-5 flex items-center justify-between">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={active === 0}
-            onClick={() => setActive((current) => current - 1)}
-          >
-            Previous
-          </Button>
-
-          <span className="text-xs text-muted-foreground">
-            Step {active + 1} of {steps.length}
-          </span>
-
-          <Button
-            size="sm"
-            disabled={active === steps.length - 1}
-            onClick={() => setActive((current) => current + 1)}
-          >
-            Next
-          </Button>
-        </div>
-      </div>
-    </section>
-  );
-}
 function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
