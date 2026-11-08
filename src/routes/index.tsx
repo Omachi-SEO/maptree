@@ -94,14 +94,14 @@ return (
         className="mt-4 rounded-3xl border border-border bg-card p-6 shadow-node"
       >
         <h3 className="font-display text-lg font-semibold text-foreground">
-          currentStep.title
-        </h3>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-          currentStep.description
-        </p>
-        <p className="mt-2 text-sm leading-relaxed text-foreground">
-          currentStep.detail
-        </p>
+  {currentStep.title}
+</h3>
+<p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+  {currentStep.description}
+</p>
+<p className="mt-2 text-sm leading-relaxed text-foreground">
+  {currentStep.detail}
+</p>
 
         <div className="mt-5 flex items-center justify-between">
           <Button
@@ -222,10 +222,36 @@ function LandingPage() {
           </p>
         </section>
         <IdeaJourney />
+                <section className="mt-20 w-full rounded-3xl border border-border bg-card px-6 py-12 text-center shadow-node sm:px-12">
+          <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+            Give your next idea room to grow.
+          </h2>
+
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Start with one thought. Explore the possibilities and develop
+            ideas worth sharing.
+          </p>
+
+          <Button asChild size="lg" className="mt-6 h-12 rounded-2xl px-8">
+            <Link to="/auth" className="no-underline">
+              Start mapping
+            </Link>
+          </Button>
+        </section>
       </main>
 
-      <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
-        Map Tree · works with your Buffer account
+            <footer className="border-t border-border px-4 py-8 text-center">
+        <p className="font-display text-sm font-semibold text-foreground">
+          Map Tree
+        </p>
+
+        <p className="mt-2 text-xs text-muted-foreground">
+          Explore ideas. Discover possibilities. Create your way.
+        </p>
+
+        <p className="mt-4 text-xs text-muted-foreground">
+          © {new Date().getFullYear()} Map Tree
+        </p>
       </footer>
     </div>
   );
