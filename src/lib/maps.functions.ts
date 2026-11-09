@@ -135,6 +135,7 @@ export interface SavedPostDTO {
   nodeId: string;
   nodeLabel: string;
   platform: string;
+  format: string | null;
   content: string;
   bufferChannelId: string | null;
   bufferUpdateId: string | null;
@@ -146,7 +147,14 @@ const savePostSchema = z.object({
   mapId: z.string().uuid(),
   nodeId: z.string().min(1).max(80),
   nodeLabel: z.string().min(1).max(200),
-  platform: z.enum(["linkedin", "x", "instagram"]),
+  platform: z.enum(["linkedin", "instagram", "facebook", "x", "tiktok"]),
+  format: z.enum([
+    "carousel",
+    "long-form-post",
+    "short-form-post",
+    "thread",
+    "caption",
+  ]),
   content: z.string().min(1).max(6000),
 });
 
@@ -161,10 +169,11 @@ export const savePost = createServerFn({ method: "POST" })
         map_id: data.mapId,
         node_id: data.nodeId,
         node_label: data.nodeLabel,
-        platform: data.platform,
-        content: data.content,
+       platform: data.platform,
+content_format: data.format,
+content: data.content,
       })
-      .select("id, map_id, node_id, node_label, platform, content, buffer_channel_id, buffer_update_id, status, created_at")
+      .select("id, map_id, node_id, node_label, platform, content_format, content, buffer_channel_id, buffer_update_id, status, created_at")
       .single();
     if (error || !row) {
       console.error("Saving post failed:", error);
@@ -176,6 +185,7 @@ export const savePost = createServerFn({ method: "POST" })
       nodeId: row.node_id,
       nodeLabel: row.node_label,
       platform: row.platform,
+      format: row.content_format,
       content: row.content,
       bufferChannelId: row.buffer_channel_id,
       bufferUpdateId: row.buffer_update_id,
@@ -191,7 +201,7 @@ export const listPosts = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase
       .from("saved_posts")
-      .select("id, map_id, node_id, node_label, platform, content, buffer_channel_id, buffer_update_id, status, created_at")
+      .select("id, map_id, node_id, node_label, platform, content_format, content, buffer_channel_id, buffer_update_id, status, created_at")
       .eq("map_id", data.mapId)
       .order("created_at", { ascending: false });
     if (error) {
@@ -204,7 +214,8 @@ export const listPosts = createServerFn({ method: "POST" })
       nodeId: row.node_id,
       nodeLabel: row.node_label,
       platform: row.platform,
-      content: row.content,
+format: row.content_format,
+content: row.content,
       bufferChannelId: row.buffer_channel_id,
       bufferUpdateId: row.buffer_update_id,
       status: row.status,
