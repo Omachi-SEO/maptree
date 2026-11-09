@@ -227,11 +227,21 @@ function LandingPage() {
     </span>
   </span>
 </div>
-        <Button asChild className="rounded-xl">
-          <Link to="/auth" className="no-underline">
-            Start mapping
+                <nav className="flex items-center gap-5 text-sm font-medium">
+          <a
+            href="/about"
+            className="text-muted-foreground transition-colors hover:text-foreground"
+          >
+            About
+          </a>
+
+          <Link
+            to="/auth"
+            className="text-foreground transition-colors hover:text-purple"
+          >
+            Sign in
           </Link>
-        </Button>
+        </nav>
       </header>
 
       <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-4 pb-16 pt-10 text-center sm:px-6 sm:pt-16">
