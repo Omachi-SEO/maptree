@@ -199,37 +199,81 @@ export async function buildMapTree(
   return { tree: assembleTree(input.idea, parsed, research), researchUsed: Boolean(research) };
 }
 
+
 export interface PostRequest {
   idea: string;
   nodeLabel: string;
   nodeNote?: string | undefined;
   platform: string;
+  format: string;
   audience?: string | undefined;
   region?: string | undefined;
 }
 
 const PLATFORM_GUIDES: Record<string, string> = {
   linkedin:
-    "LinkedIn post: 3-6 short paragraphs or a tight story-style flow, max ~180 words. A strong first line hook, line breaks between ideas, a clear takeaway, and one closing question or prompt. No hashtag spam (max 3, only if natural).",
-  x: "X (Twitter) post: max 270 characters. One sharp idea, plain language, no hashtags unless essential.",
+    "LinkedIn: For a standard post, write 3-6 short paragraphs, around 100-180 words. Open with a strong first line. Use short paragraphs, clear explanations and a useful takeaway. End with one natural question or prompt where appropriate. Use no more than 3 relevant hashtags. For carousels, aim for 15-35 words per slide.",
+
   instagram:
-    "Instagram caption: up to ~90 words, conversational and warm, with a short call to action and 3-5 relevant hashtags at the end.",
+    "Instagram: Write captions of approximately 50-100 words. Put the main hook in the first line, use short, readable sentences, and include a natural call to action. Use 3-5 relevant hashtags where appropriate. For carousels, aim for 10-25 words per slide.",
+
+  facebook:
+    "Facebook: For a standard post, aim for 40-100 words. Start with an interesting or relatable opening, explain one clear point, and invite interaction where appropriate. Avoid unnecessary hashtags. For carousels, aim for 10-25 words per slide.",
+
+  x:
+    "X: For a standard post, stay within 270 characters, including spaces and punctuation, to leave room below the standard 280-character post limit. Make one point clearly and remove unnecessary words. Avoid hashtags unless essential. For threads, keep every individual post within 270 characters.",
+
+  tiktok:
+    "TikTok: Write captions of approximately 30-80 words. Lead with a compelling first line, keep the language conversational, and give viewers a reason to engage. Use 3-5 relevant hashtags where appropriate. For carousels, aim for 10-25 words per slide.",
 };
 
-export async function generatePostText(request: Request, input: PostRequest): Promise<string> {
+const FORMAT_GUIDES: Record<string, string> = {
+  carousel:
+    "CAROUSEL: Create 5-8 numbered slides. Slide 1 must be a compelling cover or hook. Use the middle slides to develop the idea in a logical sequence, with one main point per slide. The final slide should provide a useful takeaway or call to action. Label each slide clearly. Return slide text only, not visual design instructions.",
+
+  "long-form-post":
+    "LONG-FORM POST: Create a detailed post of approximately 250-500 words, unless the selected platform requires a shorter limit. Use a strong opening, develop the idea through connected paragraphs, and finish with a useful conclusion. Do not add filler to reach the word count.",
+
+  "short-form-post":
+    "SHORT-FORM POST: Create one standalone post of approximately 30-80 words, unless the selected platform requires a shorter limit. Focus on one idea, open with a clear hook, and deliver the takeaway without unnecessary explanation.",
+
+  thread:
+    "THREAD: Create a connected sequence of 5-8 numbered posts. The first post should introduce the central idea and encourage readers to continue. Each following post should develop one point. End with a clear conclusion or takeaway. Respect the selected platform's character limit for every individual post. Separate each post clearly.",
+
+  caption:
+    "CAPTION: Write a caption to accompany an image, graphic, carousel or other visual content. Start with an engaging opening, add only the context needed to support the visual, and finish with a natural call to action where appropriate. Keep it concise and respect the selected platform's length guidance.",
+};
+
+export async function generatePostText(
+  request: Request,
+  input: PostRequest,
+): Promise<string> {
   const apiKey = requireApiKey();
+
   const platformKey = input.platform.toLowerCase();
+  const formatKey = input.format.toLowerCase();
+
   const guide =
     PLATFORM_GUIDES[platformKey] ??
-    "Social media post: concise, conversational, with one clear takeaway.";
+    "Write concise, platform-appropriate social media content.";
+
+  const formatGuide =
+    FORMAT_GUIDES[formatKey] ??
+    "Create the selected content format clearly and appropriately.";
 
   const instructions = [
-    "You write social media posts that directly address a specific angle of an idea.",
+    "You write social media content that directly addresses a specific angle of an idea.",
     guide,
-    "Address the given angle specifically — do not write a generic post about the overall idea.",
-    "Write in a natural, conversational voice suitable for the platform.",
-    "Never fabricate personal experiences, statistics, customer stories, quotes, or claims you cannot support.",
-    "Return only the post text, ready to publish.",
+    formatGuide,
+    "Address the selected angle specifically. Do not write a generic post about the overall idea.",
+    "Write in a natural, conversational voice. Use clear, familiar words instead of unnecessarily complex or inflated language.",
+    "Do not use em dashes (—). Use commas, full stops or colons where needed.",
+    "Avoid formulaic contrast structures such as 'It is not X, it is Y', 'This is not about X, it is about Y', or similar variations.",
+    "Avoid generic AI-sounding openings, predictable motivational statements, exaggerated claims and repetitive sentence patterns.",
+    "Do not force rhetorical questions, dramatic transitions or unnecessary conclusions.",
+    "Never fabricate personal experiences, statistics, customer stories, quotes or claims you cannot support.",
+    "Follow the selected platform's length and character limits. When platform limits conflict with format suggestions, platform limits take priority.",
+    "Return only the finished content, ready to publish. Do not include explanations about your writing choices.",
   ].join(" ");
 
   const parts = [
@@ -242,7 +286,12 @@ export async function generatePostText(request: Request, input: PostRequest): Pr
 
   const { result } = createResponsesCall(
     request,
-    { baseURL: GATEWAY_BASE_URL, apiKey, model: AI_MODEL, reasoningEffort: "medium" },
+    {
+      baseURL: GATEWAY_BASE_URL,
+      apiKey,
+      model: AI_MODEL,
+      reasoningEffort: "medium",
+    },
     [{ role: "user", content: parts.join("\n") }],
     instructions,
   );
@@ -253,6 +302,9 @@ export async function generatePostText(request: Request, input: PostRequest): Pr
     return text;
   } catch (error) {
     console.error("AI post generation failed:", error);
-    throw new Error("The AI writer could not draft this post. Please try again in a moment.");
+    throw new Error(
+      "The AI writer could not draft this post. Please try again in a moment.",
+    );
   }
 }
+
