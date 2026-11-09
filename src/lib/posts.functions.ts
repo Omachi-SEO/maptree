@@ -9,7 +9,14 @@ const postInputSchema = z.object({
   idea: z.string().trim().min(1).max(300),
   nodeLabel: z.string().trim().min(1).max(200),
   nodeNote: z.string().trim().max(300).optional(),
-  platform: z.enum(["linkedin", "x", "instagram"]),
+  platform: z.enum(["linkedin", "instagram", "facebook", "x", "tiktok"]),
+  format: z.enum([
+    "carousel",
+    "long-form-post",
+    "short-form-post",
+    "thread",
+    "caption",
+  ]),
   audience: z.string().trim().max(120).optional(),
   region: z.string().trim().max(120).optional(),
 });
