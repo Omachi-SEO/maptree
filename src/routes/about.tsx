@@ -26,7 +26,7 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "Discover how Map Tree combines mind mapping and query fan-out thinking to help you explore ideas, build content clusters and develop social content.",
+  "Understand the Map Tree model. How it combines query fan-out, mind mapping and AI-assisted research to help you understand your audience, explore ideas and develop social content.",
       },
     ],
   }),
@@ -334,176 +334,259 @@ function AboutPage() {
           </div>
         </section>
 
-        {/* Query fan-out and mind mapping */}
-        <section className="mt-24 grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-          <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-purple">
-              The thinking behind the map
-            </span>
-            <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">
-              Think beyond the seed idea.
-            </h2>
+        {/* The model behind the map */}
+<section className="mt-24 grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+  <div>
+    <span className="text-xs font-semibold uppercase tracking-wider text-purple">
+      The model behind the map
+    </span>
 
-            <p className="mt-5 text-base leading-8 text-muted-foreground">
-              One of the ideas behind Map Tree comes from query fan-out, a
-              concept familiar in modern search and AI search discussions.
-              Rather than looking at a search query in isolation, query
-              fan-out explores related queries and subtopics to understand
-              the wider subject.
-            </p>
+    <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">
+      Think beyond the idea you started with.
+    </h2>
 
-            <p className="mt-4 text-base leading-8 text-muted-foreground">
-              I bring that way of thinking into content exploration, alongside
-              mind mapping. Start with a central idea, expand into related
-              questions and topics, and make the connections visible.
-            </p>
+    <p className="mt-5 text-base leading-8 text-muted-foreground">
+      One of the models that shaped the structure of Map Tree is query
+      fan-out. It starts with an initial query or idea and expands into
+      related questions, subtopics and perspectives. Instead of exploring
+      only the starting point, it opens up the wider subject and the
+      different directions worth investigating.
+    </p>
 
-            <p className="mt-4 text-base leading-8 text-muted-foreground">
-              My background in SEO has shaped this approach. Content research
-              is not just about finding a keyword and writing a page. It also
-              involves understanding search intent, related questions,
-              supporting topics and the different ways people approach a
-              subject.
-            </p>
+    <p className="mt-4 text-base leading-8 text-muted-foreground">
+      Alongside that is mind mapping, a visual way of organising thoughts
+      around a central idea. It helps you see how different topics connect,
+      group related thoughts and follow branches without losing sight of
+      the bigger picture.
+    </p>
 
-            <p className="mt-4 text-base leading-8 text-foreground">
-              Map Tree makes that exploration more visual. Instead of keeping
-              every thought in a separate note, you can see how the branches
-              connect and decide which ones deserve more attention.
-            </p>
-          </div>
+    <p className="mt-4 text-base leading-8 text-muted-foreground">
+      These two approaches work together in Map Tree. Query fan-out informs
+      how an idea can expand, while mind mapping gives those connections
+      a visual structure you can explore.
+    </p>
 
-          <div className="rounded-3xl border border-border bg-card p-5 shadow-node sm:p-7">
-            <div className="mb-5 flex items-center gap-2">
-              <BrainCircuit className="h-5 w-5 text-purple" />
-              <h3 className="font-display text-lg font-semibold">
-                One idea. Different directions.
-              </h3>
-            </div>
+    <p className="mt-4 text-base leading-8 text-foreground">
+      The result is a space where you can move beyond your first thought,
+      make connections visible and explore different possibilities before
+      deciding what to create.
+    </p>
+  </div>
 
-            <div className="mx-auto max-w-xs rounded-2xl border border-purple/30 bg-purple-mist p-4 text-center">
-              <span className="text-xs font-semibold uppercase tracking-wide text-purple">
-                Seed idea
-              </span>
-              <p className="mt-2 font-semibold">
-                Content marketing for SaaS
-              </p>
-            </div>
+  <div className="rounded-3xl border border-border bg-card p-5 shadow-node sm:p-7">
+    <div className="mb-5 flex items-center gap-2">
+      <BrainCircuit className="h-5 w-5 text-purple" />
+      <h3 className="font-display text-lg font-semibold">
+        Two approaches. One expanding map.
+      </h3>
+    </div>
 
-            <div className="my-3 flex justify-center">
-              <GitBranch className="h-7 w-7 rotate-90 text-purple" />
-            </div>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <div className="rounded-2xl border border-purple/20 bg-purple-mist p-4">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-card text-purple">
+          <Search className="h-5 w-5" />
+        </div>
+        <h4 className="mt-4 font-semibold">Query fan-out</h4>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          Expands a starting idea into related queries, questions,
+          subtopics and perspectives.
+        </p>
+      </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              {[
-                {
-                  title: "Audience needs",
-                  items: ["Customer questions", "Pain points"],
-                },
-                {
-                  title: "Content clusters",
-                  items: ["Topic groups", "Supporting topics"],
-                },
-                {
-                  title: "Search insights",
-                  items: ["Search intent", "Related queries"],
-                },
-                {
-                  title: "Content angles",
-                  items: ["How-to ideas", "Industry perspectives"],
-                },
-              ].map((branch) => (
-                <div
-                  key={branch.title}
-                  className="rounded-2xl border border-border bg-background p-3 sm:p-4"
-                >
-                  <p className="text-sm font-semibold text-purple">
-                    {branch.title}
-                  </p>
-                  <ul className="mt-3 space-y-2">
-                    {branch.items.map((item) => (
-                      <li
-                        key={item}
-                        className="rounded-lg bg-card px-2 py-2 text-xs text-muted-foreground"
-                      >
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
+      <div className="rounded-2xl border border-border bg-background p-4">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-mist text-purple">
+          <Network className="h-5 w-5" />
+        </div>
+        <h4 className="mt-4 font-semibold">Mind mapping</h4>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          Organises those thoughts visually so you can see relationships
+          and explore different branches.
+        </p>
+      </div>
+    </div>
 
-            <p className="mt-5 text-center text-xs leading-5 text-muted-foreground">
-              An illustration of how one starting topic can open up several
-              connected areas to explore.
-            </p>
-          </div>
-        </section>
+    <div className="my-5 flex justify-center">
+      <GitBranch className="h-7 w-7 rotate-90 text-purple" />
+    </div>
 
-        {/* How it works */}
-        <section className="mt-24 rounded-3xl border border-border bg-card p-6 shadow-node sm:p-10">
-          <div className="max-w-2xl">
-            <span className="text-xs font-semibold uppercase tracking-wider text-purple">
-              From exploration to creation
-            </span>
-            <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">
-              How Map Tree works
-            </h2>
-            <p className="mt-4 text-base leading-8 text-muted-foreground">
-              You don't have to figure out every content angle before you
-              begin. Map Tree helps you explore the possibilities first, then
-              gives you the tools to develop the ideas you choose.
-            </p>
-          </div>
+    <div className="rounded-2xl border border-purple/30 bg-purple-mist p-4 text-center">
+      <span className="text-xs font-semibold uppercase tracking-wide text-purple">
+        Starting idea
+      </span>
+      <p className="mt-2 font-semibold">Content marketing for SaaS</p>
+    </div>
 
-          <div className="mt-9 space-y-7">
-            {[
-              {
-                number: "01",
-                title: "Enter your starting idea",
-                text: "Begin with a topic, question, problem or thought you want to explore. This becomes the root of your map.",
-              },
-              {
-                number: "02",
-                title: "Grow the branches",
-                text: "Explore the related topics, questions, pain points and angles that emerge from your starting idea. Your map gives you a visual overview of how those ideas connect.",
-              },
-              {
-                number: "03",
-                title: "Choose a direction",
-                text: "Select a branch that interests you. You can keep researching and organising your ideas, or move into content development when you are ready.",
-              },
-              {
-                number: "04",
-                title: "Develop your content",
-                text: "Choose a platform and a content format. Map Tree generates an editable draft guided by the idea you selected, giving you something to refine rather than another blank page.",
-              },
-              {
-                number: "05",
-                title: "Save what you have created",
-                text: "Keep your map in Map Tree, save developed posts to your content library or send ideas and drafts to your connected Buffer account.",
-              },
-            ].map((step, index) => (
-              <div
-                key={step.number}
-                className="grid gap-3 border-b border-border pb-7 last:border-0 last:pb-0 sm:grid-cols-[64px_1fr]"
+    <div className="my-3 flex justify-center">
+      <GitBranch className="h-7 w-7 rotate-90 text-purple" />
+    </div>
+
+    <div className="grid grid-cols-2 gap-3">
+      {[
+        {
+          title: "Audience needs",
+          items: ["Customer questions", "Pain points"],
+        },
+        {
+          title: "Topic clusters",
+          items: ["Related subjects", "Supporting topics"],
+        },
+        {
+          title: "Search insights",
+          items: ["Search intent", "Related queries"],
+        },
+        {
+          title: "Content angles",
+          items: ["How-to ideas", "Different perspectives"],
+        },
+      ].map((branch) => (
+        <div
+          key={branch.title}
+          className="rounded-2xl border border-border bg-background p-3 sm:p-4"
+        >
+          <p className="text-sm font-semibold text-purple">
+            {branch.title}
+          </p>
+          <ul className="mt-3 space-y-2">
+            {branch.items.map((item) => (
+              <li
+                key={item}
+                className="rounded-lg bg-card px-2 py-2 text-xs text-muted-foreground"
               >
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-mist text-sm font-bold text-purple">
-                  {step.number}
-                </span>
-                <div>
-                  <h3 className="font-display text-lg font-semibold">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-7 text-muted-foreground">
-                    {step.text}
-                  </p>
-                </div>
-              </div>
+                {item}
+              </li>
             ))}
-          </div>
-        </section>
+          </ul>
+        </div>
+      ))}
+    </div>
+
+    <p className="mt-5 text-center text-xs leading-5 text-muted-foreground">
+      Query fan-out helps expand the exploration. Mind mapping helps
+      organise the connections.
+    </p>
+  </div>
+</section>
+
+        {/* Research and AI */}
+<section className="mt-24">
+  <div className="max-w-3xl">
+    <span className="text-xs font-semibold uppercase tracking-wider text-purple">
+      Research and AI behind Map Tree
+    </span>
+
+    <h2 className="mt-3 font-display text-3xl font-bold sm:text-4xl">
+      Understand the conversation before you create for it.
+    </h2>
+
+    <p className="mt-5 text-base leading-8 text-muted-foreground">
+      Creating useful content starts with understanding the environment
+      you are creating it for. What are people talking about? What
+      questions keep coming up? What are customers struggling with?
+      Which problems are they trying to solve?
+    </p>
+
+    <p className="mt-4 text-base leading-8 text-muted-foreground">
+      These conversations can reveal much more than a list of topics.
+      They offer context about your audience, their interests, their
+      frustrations and the things they want to understand better.
+      Map Tree brings research into the idea exploration process so
+      you have more context to work with than the idea you started with.
+    </p>
+  </div>
+
+  <div className="mt-10 grid gap-4 sm:grid-cols-2">
+    <article className="rounded-3xl border border-border bg-card p-6 shadow-node sm:p-7">
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-mist text-purple">
+        <Search className="h-6 w-6" />
+      </div>
+
+      <h3 className="mt-5 font-display text-xl font-semibold">
+        Research what is happening around your audience
+      </h3>
+
+      <p className="mt-3 text-sm leading-7 text-muted-foreground">
+        Explore relevant information, public discussions and conversations
+        across the web, including social content where available. Look
+        beyond the subject itself to understand what people are asking,
+        discussing and experiencing.
+      </p>
+
+      <ul className="mt-5 space-y-3">
+        {[
+          "Questions people are asking",
+          "Customer pain points and frustrations",
+          "Topics and conversations gaining attention",
+          "The language people use to describe their problems",
+        ].map((item) => (
+          <li key={item} className="flex gap-2 text-sm leading-6">
+            <span className="mt-1 text-purple">✦</span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </article>
+
+    <article className="rounded-3xl border border-border bg-card p-6 shadow-node sm:p-7">
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-purple-mist text-purple">
+        <Sparkles className="h-6 w-6" />
+      </div>
+
+      <h3 className="mt-5 font-display text-xl font-semibold">
+        Use AI to explore and connect the insights
+      </h3>
+
+      <p className="mt-3 text-sm leading-7 text-muted-foreground">
+        Map Tree uses a Perplexity-powered research environment to help
+        explore relevant information and uncover useful directions.
+        AI supports the process by helping interpret the research,
+        connect related ideas and expand the possibilities around
+        your starting topic.
+      </p>
+
+      <ul className="mt-5 space-y-3">
+        {[
+          "Bring related information and questions together",
+          "Explore different perspectives on a subject",
+          "Identify possible content opportunities",
+          "Develop selected ideas into social content",
+        ].map((item) => (
+          <li key={item} className="flex gap-2 text-sm leading-6">
+            <span className="mt-1 text-purple">✦</span>
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </article>
+  </div>
+
+  <div className="mt-5 rounded-3xl border border-purple/20 bg-purple-mist p-6 sm:p-8">
+    <div className="grid gap-5 sm:grid-cols-[auto_1fr] sm:items-start">
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-card text-purple">
+        <Lightbulb className="h-6 w-6" />
+      </div>
+
+      <div>
+        <h3 className="font-display text-xl font-semibold">
+          AI is part of the process. It isn't the whole process.
+        </h3>
+
+        <p className="mt-3 text-sm leading-7 text-muted-foreground sm:text-base">
+          Research gives your ideas context. AI helps you explore and
+          connect what you discover. Mind mapping gives those connections
+          a structure you can work with. But you still decide what matters,
+          which direction is relevant to your audience and what is worth
+          creating.
+        </p>
+
+        <p className="mt-3 text-sm leading-7 text-foreground sm:text-base">
+          Map Tree is built to support your thinking, not replace it.
+          The aim is to help you create with a better understanding of
+          the conversations and needs surrounding your subject.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
 
         {/* Platforms and formats */}
         <section className="mt-24">
