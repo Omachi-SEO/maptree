@@ -330,19 +330,34 @@ function LandingPage() {
         </section>
       </main>
 
-            <footer className="relative z-10 border-t border-border px-4 py-8 text-center">
-        <p className="font-display text-sm font-semibold text-foreground">
-          Map Tree
-        </p>
+            
+<footer className="relative z-10 border-t border-border px-4 py-8 text-center">
+  <p className="font-display text-sm font-semibold text-foreground">
+    Map Tree
+  </p>
 
-        <p className="mt-2 text-xs text-muted-foreground">
-          Explore ideas. Discover possibilities. Create your way.
-        </p>
+  <p className="mt-2 text-xs text-muted-foreground">
+    Explore ideas. Discover possibilities. Create your way.
+  </p>
 
-        <p className="mt-4 text-xs text-muted-foreground">
-          © {new Date().getFullYear()} Map Tree
-        </p>
-      </footer>
+  <nav className="mt-5 flex flex-wrap items-center justify-center gap-5 text-xs text-muted-foreground">
+    <Link to="/about" className="transition-colors hover:text-foreground">
+      About
+    </Link>
+
+    <Link to="/privacy-policy" className="transition-colors hover:text-foreground">
+      Privacy Policy
+    </Link>
+
+    <Link to="/auth" className="transition-colors hover:text-foreground">
+      Sign in
+    </Link>
+  </nav>
+
+  <p className="mt-5 text-xs text-muted-foreground">
+    © {new Date().getFullYear()} Map Tree
+  </p>
+</footer>
     </div>
   );
 }
