@@ -23,12 +23,34 @@ import {
   startBufferConnect,
 } from "@/lib/buffer.functions";
 
-export type Platform = "linkedin" | "x" | "instagram";
+export type Platform =
+  | "linkedin"
+  | "instagram"
+  | "facebook"
+  | "x"
+  | "tiktok";
+
+export type ContentFormat =
+  | "carousel"
+  | "long-form-post"
+  | "short-form-post"
+  | "thread"
+  | "caption";
 
 const PLATFORMS: Array<{ value: Platform; label: string }> = [
-  { value: "linkedin", label: "LinkedIn post" },
-  { value: "x", label: "X post" },
-  { value: "instagram", label: "Instagram caption" },
+  { value: "linkedin", label: "LinkedIn" },
+  { value: "instagram", label: "Instagram" },
+  { value: "facebook", label: "Facebook" },
+  { value: "x", label: "X" },
+  { value: "tiktok", label: "TikTok" },
+];
+
+const FORMATS: Array<{ value: ContentFormat; label: string }> = [
+  { value: "carousel", label: "Carousel" },
+  { value: "long-form-post", label: "Long-form post" },
+  { value: "short-form-post", label: "Short-form post" },
+  { value: "thread", label: "Thread" },
+  { value: "caption", label: "Caption" },
 ];
 
 interface ContentWorkspaceProps {
@@ -41,8 +63,10 @@ interface ContentWorkspaceProps {
 }
 
 export function ContentWorkspace({ mapId, idea, audience, region, node, onClose }: ContentWorkspaceProps) {
-  const [platform, setPlatform] = useState<Platform>("linkedin");
-  const [content, setContent] = useState("");
+  const [platform, setPlatform] = useState<Platform | "">("");
+const [format, setFormat] = useState<ContentFormat | "">("");
+const [content, setContent] = useState("");
+const [isGenerating, setIsGenerating] = useState(false);
   const [savedPost, setSavedPost] = useState<SavedPostDTO | null>(null);
   const [bufferChannelId, setBufferChannelId] = useState<string>("");
   const [copied, setCopied] = useState(false);
@@ -54,16 +78,25 @@ export function ContentWorkspace({ mapId, idea, audience, region, node, onClose 
     queryFn: () => bufferStatus(),
   });
 
-  const generationCache = useRef(new Map<string, string>());
+    const generationCache = useRef(new Map<string, string>());
 
-  const generate = useCallback(async () => {
-    const key = `${node.id}:${platform}`;
+  const generate = useCallback(async (): Promise<boolean> => {
+    if (!platform || !format) {
+      toast.error("Choose a platform and content format first.");
+      return false;
+    }
+
+    const key = `${node.id}:${platform}:${format}`;
     const cached = generationCache.current.get(key);
+
     if (cached !== undefined) {
       setContent(cached);
-      return;
+      return true;
     }
+
+    setIsGenerating(true);
     setContent("");
+
     try {
       const result = await generatePost({
         data: {
@@ -71,39 +104,55 @@ export function ContentWorkspace({ mapId, idea, audience, region, node, onClose 
           nodeLabel: node.label,
           nodeNote: node.note,
           platform,
+          format,
           audience: audience ?? undefined,
           region: region ?? undefined,
         },
       });
+
       generationCache.current.set(key, result.content);
       setContent(result.content);
+      return true;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not draft this post.");
+      toast.error(
+        error instanceof Error ? error.message : "Could not draft this content.",
+      );
       setContent("");
+      return false;
+    } finally {
+      setIsGenerating(false);
     }
-  }, [node.id, node.label, node.note, platform, idea, audience, region]);
+  }, [node.id, node.label, node.note, platform, format, idea, audience, region]);
 
   useEffect(() => {
+    setContent("");
     setSavedPost(null);
-    void generate();
-  }, [generate]);
+  }, [node.id]);
 
   const regenerate = async () => {
-    generationCache.current.delete(`${node.id}:${platform}`);
-    await generate();
-    toast.success("Fresh draft ready.");
+    if (!platform || !format) return;
+
+    const key = `${node.id}:${platform}:${format}`;
+    generationCache.current.delete(key);
+
+    const success = await generate();
+
+    if (success) {
+      toast.success("Fresh draft ready.");
+    }
   };
 
   const saveMutation = useMutation({
     mutationFn: async () => {
       const result = await savePost({
         data: {
-          mapId,
-          nodeId: node.id,
-          nodeLabel: node.label,
-          platform,
-          content,
-        },
+  mapId,
+  nodeId: node.id,
+  nodeLabel: node.label,
+  platform,
+  format,
+  content,
+},
       });
       return result.post;
     },
@@ -145,8 +194,15 @@ export function ContentWorkspace({ mapId, idea, audience, region, node, onClose 
       let postId = savedPost?.id ?? null;
       if (!postId) {
         const result = await savePost({
-          data: { mapId, nodeId: node.id, nodeLabel: node.label, platform, content },
-        });
+  data: {
+    mapId,
+    nodeId: node.id,
+    nodeLabel: node.label,
+    platform,
+    format,
+    content,
+  },
+});
         postId = result.post.id;
         setSavedPost(result.post);
         queryClient.invalidateQueries({ queryKey: ["saved-posts", mapId] });
@@ -177,7 +233,7 @@ export function ContentWorkspace({ mapId, idea, audience, region, node, onClose 
     }
   };
 
-  const generating = content === "" && !generationCache.current.has(`${node.id}:${platform}`);
+  const generating = isGenerating;
   const channels = buffer.data?.channels ?? [];
   const connected = buffer.data?.connected ?? false;
   const configured = buffer.data?.configured ?? false;
@@ -185,51 +241,117 @@ export function ContentWorkspace({ mapId, idea, audience, region, node, onClose 
   return (
     <aside className="flex h-full w-full flex-col overflow-hidden rounded-3xl border border-border bg-card shadow-panel">
       <div className="flex items-start justify-between gap-3 border-b border-border bg-purple-mist px-5 py-4">
-        <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-purple-ink">Content workspace</p>
-          <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-foreground">{node.label}</h3>
-          {node.source ? (
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              {node.source === "research" ? "Grounded in web research" : "AI suggestion"}
-            </p>
-          ) : null}
-        </div>
-        <button
-          type="button"
-          aria-label="Close workspace"
-          onClick={onClose}
-          className="rounded-full p-1.5 text-muted-foreground hover:bg-card hover:text-foreground"
-        >
-          <X className="h-4 w-4" />
-        </button>
-      </div>
+  <div className="min-w-0">
+    <p className="text-[11px] font-semibold uppercase tracking-wide text-purple-ink">
+      Develop this idea
+    </p>
+    <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-foreground">
+      {node.label}
+    </h3>
+    <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+      Mind map your ideas, explore different content angles, and turn them into social content.
+    </p>
+    {node.source ? (
+      <p className="mt-1 text-[11px] text-muted-foreground">
+        {node.source === "research" ? "Grounded in web research" : "AI suggestion"}
+      </p>
+    ) : null}
+  </div>
+  <button
+    type="button"
+    aria-label="Close workspace"
+    onClick={onClose}
+    className="rounded-full p-1.5 text-muted-foreground hover:bg-card hover:text-foreground"
+  >
+    <X className="h-4 w-4" />
+  </button>
+</div>
 
       <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
-        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-          <span className="rounded-full bg-secondary px-2.5 py-1 font-medium text-secondary-foreground">
-            Idea: {idea.length > 34 ? `${idea.slice(0, 34)}…` : idea}
-          </span>
-          {audience ? (
-            <span className="rounded-full bg-muted px-2.5 py-1">Audience: {audience}</span>
-          ) : null}
-          {region ? <span className="rounded-full bg-muted px-2.5 py-1">Region: {region}</span> : null}
-        </div>
+        <div className="space-y-3">
+  <div className="rounded-xl border border-border bg-muted/40 p-3">
+    <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+      Root idea
+    </p>
+    <p className="text-sm leading-relaxed text-foreground">
+      {idea}
+    </p>
+  </div>
+
+  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+    {audience ? (
+      <span className="rounded-full bg-muted px-2.5 py-1">
+        Audience: {audience}
+      </span>
+    ) : null}
+
+    {region ? (
+      <span className="rounded-full bg-muted px-2.5 py-1">
+        Region: {region}
+      </span>
+    ) : null}
+  </div>
+</div>
 
         <div className="space-y-1.5">
-          <Label className="text-xs font-medium text-muted-foreground">Format</Label>
-          <Select value={platform} onValueChange={(value) => setPlatform(value as Platform)}>
-            <SelectTrigger className="w-full rounded-xl">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {PLATFORMS.map((item) => (
-                <SelectItem key={item.value} value={item.value}>
-                  {item.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
+  <Label className="text-xs font-medium text-muted-foreground">
+    Which platform are you creating for?
+  </Label>
+  <Select
+    value={platform}
+    onValueChange={(value) => {
+      setPlatform(value as Platform);
+      setContent("");
+      setSavedPost(null);
+    }}
+    disabled={isGenerating}
+  >
+    <SelectTrigger className="w-full rounded-xl">
+      <SelectValue placeholder="Choose a platform" />
+    </SelectTrigger>
+    <SelectContent>
+      {PLATFORMS.map((item) => (
+        <SelectItem key={item.value} value={item.value}>
+          {item.label}
+        </SelectItem>
+      ))}
+    </SelectContent>
+  </Select>
+</div>
+
+<div className="space-y-1.5">
+  <Label className="text-xs font-medium text-muted-foreground">
+    What content format do you have in mind?
+  </Label>
+  <Select
+    value={format}
+    onValueChange={(value) => {
+      setFormat(value as ContentFormat);
+      setContent("");
+      setSavedPost(null);
+    }}
+    disabled={isGenerating}
+  >
+    <SelectTrigger className="w-full rounded-xl">
+      <SelectValue placeholder="Choose a content format" />
+    </SelectTrigger>
+    <SelectContent>
+      {FORMATS.map((item) => (
+        <SelectItem key={item.value} value={item.value}>
+          {item.label}
+        </SelectItem>
+      ))}
+    </SelectContent>
+  </Select>
+</div>
+<Button
+  className="w-full rounded-xl"
+  onClick={() => generate()}
+  disabled={!platform || !format || isGenerating}
+>
+  <Sparkles className="mr-2 h-4 w-4" />
+  {isGenerating ? "Growing your idea..." : "Grow this idea"}
+</Button>
 
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
@@ -254,7 +376,7 @@ export function ContentWorkspace({ mapId, idea, audience, region, node, onClose 
             <textarea
               value={content}
               onChange={(event) => setContent(event.target.value)}
-              placeholder="Your post draft appears here — edit it freely before saving."
+              placeholder="Your post draft appears here. You ca edit it freely before saving."
               rows={12}
               className="w-full resize-y rounded-xl border border-input bg-background px-3 py-2.5 text-sm leading-relaxed text-foreground outline-none transition-colors focus:border-green focus:ring-2 focus:ring-green/30"
             />
@@ -262,10 +384,10 @@ export function ContentWorkspace({ mapId, idea, audience, region, node, onClose 
         </div>
 
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" className="rounded-xl" onClick={regenerate} disabled={generating}>
+          <Button variant="outline" size="sm" className="rounded-xl" onClick={regenerate} disabled={generating || !content.trim()}>
             <RefreshCw className="h-3.5 w-3.5" /> Regenerate
           </Button>
-          <Button variant="outline" size="sm" className="rounded-xl" onClick={copyContent} disabled={generating}>
+          <Button variant="outline" size="sm" className="rounded-xl" onClick={copyContent} disabled={generating || !content.trim()}>
             {copied ? <Check className="h-3.5 w-3.5 text-green" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? "Copied" : "Copy"}
           </Button>
@@ -333,7 +455,7 @@ export function ContentWorkspace({ mapId, idea, audience, region, node, onClose 
                 </Button>
               </div>
               <p className="text-xs text-muted-foreground">
-                Drafts and ideas land in Buffer — scheduling and publishing stay in Buffer.
+                Drafts and ideas land in Buffer. Scheduling and publishing stay in Buffer.
               </p>
             </div>
           )}
