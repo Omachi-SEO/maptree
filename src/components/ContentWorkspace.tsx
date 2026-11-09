@@ -245,12 +245,6 @@ const [isGenerating, setIsGenerating] = useState(false);
     <p className="text-[11px] font-semibold uppercase tracking-wide text-purple-ink">
       Develop this idea
     </p>
-    <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-foreground">
-      {node.label}
-    </h3>
-    <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-      Mind map your ideas, explore different content angles, and turn them into social content.
-    </p>
     {node.source ? (
       <p className="mt-1 text-[11px] text-muted-foreground">
         {node.source === "research" ? "Grounded in web research" : "AI suggestion"}
