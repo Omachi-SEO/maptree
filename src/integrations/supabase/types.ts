@@ -109,7 +109,8 @@ export type Database = {
           buffer_channel_id: string | null
           buffer_update_id: string | null
           content: string
-          created_at: string
+content_format: string | null
+created_at: string
           id: string
           map_id: string
           node_id: string
@@ -122,7 +123,8 @@ export type Database = {
           buffer_channel_id?: string | null
           buffer_update_id?: string | null
           content: string
-          created_at?: string
+content_format?: string | null
+created_at?: string
           id?: string
           map_id: string
           node_id: string
@@ -135,7 +137,8 @@ export type Database = {
           buffer_channel_id?: string | null
           buffer_update_id?: string | null
           content?: string
-          created_at?: string
+content_format?: string | null
+created_at?: string
           id?: string
           map_id?: string
           node_id?: string
