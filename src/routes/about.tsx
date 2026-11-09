@@ -751,20 +751,26 @@ function AboutPage() {
         </section>
       </main>
 
-      <footer className="border-t border-border px-4 py-8 text-center">
-        <Link
-          to="/"
-          className="font-display text-sm font-semibold text-foreground no-underline"
-        >
-          Map Tree
-        </Link>
-        <p className="mt-2 text-xs text-muted-foreground">
-          Explore ideas. Discover possibilities. Create your way.
-        </p>
-        <p className="mt-4 text-xs text-muted-foreground">
-          © {new Date().getFullYear()} Map Tree
-        </p>
-      </footer>
+      
+<footer className="border-t border-border px-4 py-8 text-center">
+  <nav className="flex flex-wrap items-center justify-center gap-5 text-xs text-muted-foreground">
+    <Link to="/" className="transition-colors hover:text-foreground">
+      Home
+    </Link>
+
+    <Link to="/privacy-policy" className="transition-colors hover:text-foreground">
+      Privacy Policy
+    </Link>
+
+    <Link to="/auth" className="transition-colors hover:text-foreground">
+      Sign in
+    </Link>
+  </nav>
+
+  <p className="mt-5 text-xs text-muted-foreground">
+    © {new Date().getFullYear()} Map Tree
+  </p>
+</footer>
     </div>
   );
 }
