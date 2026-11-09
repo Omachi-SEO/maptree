@@ -236,7 +236,7 @@ function LandingPage() {
 
       <main className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center px-4 pb-16 pt-10 text-center sm:px-6 sm:pt-16">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-purple/30 bg-purple-mist px-3 py-1 text-xs font-semibold text-purple-ink">
-          <Network className="h-3.5 w-3.5" /> For creators who never want to run out of angles
+          <Network className="h-3.5 w-3.5" /> For creators who never want to run out of content angles
         </span>
         <h1 className="mt-6 max-w-3xl font-display text-4xl font-bold leading-tight tracking-tight text-foreground sm:text-6xl">
           Turn one idea into a whole tree of social content
@@ -263,7 +263,7 @@ function LandingPage() {
             {
               icon: PenLine,
               title: "Draft per branch",
-              body: "Click any sub-question to open a workspace with a post written for that exact angle, in LinkedIn, X or Instagram format. Edit everything before saving.",
+              body: "Click any sub-question to open a workspace with a post written for that exact angle, in LinkedIn, X, Facebook, Tik Tok or Instagram format. Edit everything before saving.",
             },
             {
               icon: Send,
