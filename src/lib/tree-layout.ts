@@ -7,12 +7,10 @@ export const NODE_WIDTH: Record<NodeType, number> = {
   leaf: 230,
 };
 
-const CANVAS_PADDING = 60;
-const COLUMN_GAP = 90;
-const LEAF_GAP = 16;
-const GROUP_GAP = 70;
-const ROOT_GAP = 90;
-const MAX_COLUMNS = 3;
+const CANVAS_PADDING = 80;
+const GROUP_GAP = 100;
+const LEAF_GAP = 24;
+const ROOT_GAP = 190;
 
 export interface PositionedNode {
   id: string;
@@ -42,28 +40,62 @@ export interface TreeLayout {
   height: number;
 }
 
-function estimateHeight(label: string, type: NodeType): number {
+function estimateHeight(
+  label: string,
+  type: NodeType,
+  note?: string,
+): number {
   const textWidth = NODE_WIDTH[type] - 36;
   const charsPerLine = Math.max(12, Math.floor(textWidth / 7.4));
-  const lines = Math.max(1, Math.ceil(label.length / charsPerLine));
-  const base = type === "root" ? 74 : type === "cluster" ? 56 : 44;
-  const perLine = type === "root" ? 24 : 19;
 
-  return Math.min(160, base + (lines - 1) * perLine);
-}
+  const labelLines = Math.max(
+    1,
+    Math.ceil(label.length / charsPerLine),
+  );
 
-function countAll(node: MapNode): number {
-  return 1 + (node.children ?? []).reduce(
-    (sum, child) => sum + countAll(child),
-    0,
+  const noteLines = note
+    ? Math.min(2, Math.ceil(note.length / charsPerLine))
+    : 0;
+
+  const base =
+    type === "root" ? 84 :
+    type === "cluster" ? 72 :
+    68;
+
+  const perLine = 20;
+  const noteHeight = noteLines > 0 ? 12 + noteLines * 15 : 0;
+
+  return Math.min(
+    180,
+    base + (labelLines - 1) * perLine + noteHeight,
   );
 }
 
+function countAll(node: MapNode): number {
+  return (
+    1 +
+    (node.children ?? []).reduce(
+      (sum, child) => sum + countAll(child),
+      0,
+    )
+  );
+}
+
+interface ClusterGroup {
+  cluster: MapNode;
+  leaves: MapNode[];
+  width: number;
+  clusterHeight: number;
+  maxLeafHeight: number;
+}
+
 /**
- * Compact upward-growing layout.
- * Clusters are arranged in up to three columns.
- * Each cluster's leaves stack vertically above it.
- * The root remains centred at the bottom.
+ * Upward-growing mind-map layout.
+ *
+ * Root idea sits at the bottom.
+ * Sub-queries spread horizontally above it.
+ * Supporting questions fan out horizontally above each sub-query.
+ * A shared trunk and branch line connects the root to the sub-queries.
  */
 export function layoutTree(
   root: MapNode,
@@ -73,57 +105,61 @@ export function layoutTree(
   const edges: TreeEdge[] = [];
 
   const clusters = root.children ?? [];
-  const columnCount = Math.min(MAX_COLUMNS, Math.max(1, clusters.length));
 
-  const columnWidth = NODE_WIDTH.cluster;
-  const canvasWidth =
-    columnCount * columnWidth +
-    (columnCount - 1) * COLUMN_GAP +
-    CANVAS_PADDING * 2;
-
-  const rootHeight = estimateHeight(root.label, "root");
-  const rootX = (canvasWidth - NODE_WIDTH.root) / 2;
-
-  const columns: MapNode[][] = Array.from(
-    { length: columnCount },
-    () => [],
-  );
-
-  clusters.forEach((cluster, index) => {
-  const column = columns[index % columnCount];
-
-  if (column) {
-    column.push(cluster);
-  }
-});
-
-  function groupHeight(cluster: MapNode): number {
+  const groups: ClusterGroup[] = clusters.map((cluster) => {
     const collapsed = collapsedIds.has(cluster.id);
     const leaves = collapsed ? [] : cluster.children ?? [];
 
-    const leafHeights = leaves.map((leaf) =>
-      estimateHeight(leaf.label, "leaf"),
-    );
-
-    const leavesHeight =
-      leafHeights.reduce((sum, height) => sum + height, 0) +
+    const questionRowWidth =
+      leaves.length * NODE_WIDTH.leaf +
       Math.max(0, leaves.length - 1) * LEAF_GAP;
 
-    return (
-      estimateHeight(cluster.label, "cluster") +
-      (leaves.length > 0 ? LEAF_GAP + leavesHeight : 0)
-    );
-  }
+    return {
+      cluster,
+      leaves,
+      width: Math.max(NODE_WIDTH.cluster, questionRowWidth),
+      clusterHeight: estimateHeight(
+        cluster.label,
+        "cluster",
+        cluster.note,
+      ),
+      maxLeafHeight: Math.max(
+        0,
+        ...leaves.map((leaf) =>
+          estimateHeight(leaf.label, "leaf", leaf.note),
+        ),
+      ),
+    };
+  });
 
-  const columnHeights = columns.map((column) =>
-    column.reduce(
-      (sum, cluster) => sum + groupHeight(cluster) + GROUP_GAP,
-      0,
+  const totalGroupsWidth =
+    groups.reduce((sum, group) => sum + group.width, 0) +
+    Math.max(0, groups.length - 1) * GROUP_GAP;
+
+  const canvasWidth = Math.max(
+    NODE_WIDTH.root + CANVAS_PADDING * 2,
+    totalGroupsWidth + CANVAS_PADDING * 2,
+  );
+
+  const rootHeight = estimateHeight(
+    root.label,
+    "root",
+    root.note,
+  );
+
+  const tallestGroup = Math.max(
+    0,
+    ...groups.map(
+      (group) =>
+        group.clusterHeight +
+        (group.leaves.length > 0
+          ? LEAF_GAP + group.maxLeafHeight
+          : 0),
     ),
   );
 
-  const tallestColumn = Math.max(0, ...columnHeights);
-  const rootY = CANVAS_PADDING + tallestColumn + ROOT_GAP;
+  const rootY = CANVAS_PADDING + tallestGroup + ROOT_GAP;
+  const rootX = (canvasWidth - NODE_WIDTH.root) / 2;
 
   positioned.push({
     id: root.id,
@@ -140,84 +176,132 @@ export function layoutTree(
     hiddenChildCount: 0,
   });
 
-  columns.forEach((column, columnIndex) => {
-    const columnX =
-      CANVAS_PADDING +
-      columnIndex * (columnWidth + COLUMN_GAP);
+  let groupCursorX =
+    (canvasWidth - totalGroupsWidth) / 2;
 
-    const centerX = columnX + columnWidth / 2;
-    let cursorY = rootY - ROOT_GAP;
+  const clusterCenters: {
+    id: string;
+    centerX: number;
+    bottomY: number;
+  }[] = [];
 
-    column.forEach((cluster) => {
-      const clusterHeight = estimateHeight(cluster.label, "cluster");
-      const collapsed = collapsedIds.has(cluster.id);
-      const leaves = collapsed ? [] : cluster.children ?? [];
+  for (const group of groups) {
+    const { cluster, leaves, width } = group;
 
-      const clusterY = cursorY - clusterHeight;
+    const centerX = groupCursorX + width / 2;
+
+    const clusterY =
+      rootY - ROOT_GAP - group.clusterHeight;
+
+    const clusterX =
+      centerX - NODE_WIDTH.cluster / 2;
+
+    const collapsed = collapsedIds.has(cluster.id);
+
+    positioned.push({
+      id: cluster.id,
+      label: cluster.label,
+      type: "cluster",
+      note: cluster.note,
+      source: cluster.source,
+      x: clusterX,
+      y: clusterY,
+      width: NODE_WIDTH.cluster,
+      height: group.clusterHeight,
+      parentId: root.id,
+      collapsed,
+      hiddenChildCount: collapsed
+        ? countAll(cluster) - 1
+        : 0,
+    });
+
+    clusterCenters.push({
+      id: cluster.id,
+      centerX,
+      bottomY: clusterY + group.clusterHeight,
+    });
+
+    const questionRowWidth =
+      leaves.length * NODE_WIDTH.leaf +
+      Math.max(0, leaves.length - 1) * LEAF_GAP;
+
+    let leafCursorX =
+      centerX - questionRowWidth / 2;
+
+    for (const leaf of leaves) {
+      const leafHeight = estimateHeight(
+        leaf.label,
+        "leaf",
+        leaf.note,
+      );
+
+      const leafY = clusterY - LEAF_GAP - leafHeight;
 
       positioned.push({
-        id: cluster.id,
-        label: cluster.label,
-        type: "cluster",
-        note: cluster.note,
-        source: cluster.source,
-        x: centerX - NODE_WIDTH.cluster / 2,
-        y: clusterY,
-        width: NODE_WIDTH.cluster,
-        height: clusterHeight,
-        parentId: root.id,
-        collapsed,
-        hiddenChildCount: collapsed ? countAll(cluster) - 1 : 0,
+        id: leaf.id,
+        label: leaf.label,
+        type: "leaf",
+        note: leaf.note,
+        source: leaf.source,
+        x: leafCursorX,
+        y: leafY,
+        width: NODE_WIDTH.leaf,
+        height: leafHeight,
+        parentId: cluster.id,
+        collapsed: false,
+        hiddenChildCount: 0,
       });
 
-      let leafCursorY = clusterY - LEAF_GAP;
+      const leafCenterX =
+        leafCursorX + NODE_WIDTH.leaf / 2;
 
-      for (const leaf of leaves) {
-        const leafHeight = estimateHeight(leaf.label, "leaf");
-        const leafY = leafCursorY - leafHeight;
+      const clusterTopY = clusterY;
+      const leafBottomY = leafY + leafHeight;
+      const midY = (clusterTopY + leafBottomY) / 2;
 
-        positioned.push({
-          id: leaf.id,
-          label: leaf.label,
-          type: "leaf",
-          note: leaf.note,
-          source: leaf.source,
-          x: centerX - NODE_WIDTH.leaf / 2,
-          y: leafY,
-          width: NODE_WIDTH.leaf,
-          height: leafHeight,
-          parentId: cluster.id,
-          collapsed: false,
-          hiddenChildCount: 0,
+      edges.push({
+        from: cluster.id,
+        to: leaf.id,
+        path: `M ${centerX} ${clusterTopY} C ${centerX} ${midY}, ${leafCenterX} ${midY}, ${leafCenterX} ${leafBottomY}`,
+      });
+
+      leafCursorX += NODE_WIDTH.leaf + LEAF_GAP;
+    }
+
+    groupCursorX += width + GROUP_GAP;
+  }
+
+  // Draw one shared trunk and horizontal branch line for the root.
+  if (clusterCenters.length > 0) {
+    const rootCenterX = rootX + NODE_WIDTH.root / 2;
+    const busY = rootY - ROOT_GAP / 2;
+
+    const first = clusterCenters[0];
+    const last = clusterCenters[clusterCenters.length - 1];
+
+    if (first && last) {
+      const firstPath = [
+        `M ${rootCenterX} ${rootY}`,
+        `L ${rootCenterX} ${busY}`,
+        `L ${last.centerX} ${busY}`,
+        `M ${first.centerX} ${busY}`,
+        `L ${first.centerX} ${first.bottomY}`,
+      ].join(" ");
+
+      edges.push({
+        from: root.id,
+        to: first.id,
+        path: firstPath,
+      });
+
+      for (const cluster of clusterCenters.slice(1)) {
+        edges.push({
+          from: root.id,
+          to: cluster.id,
+          path: `M ${cluster.centerX} ${busY} L ${cluster.centerX} ${cluster.bottomY}`,
         });
-
-        leafCursorY = leafY - LEAF_GAP;
       }
-
-      cursorY =
-        (leaves.length > 0 ? leafCursorY : clusterY) - GROUP_GAP;
-    });
-  });
-
-  const byId = new Map(positioned.map((node) => [node.id, node]));
-
-  for (const node of positioned) {
-    if (!node.parentId) continue;
-
-    const parent = byId.get(node.parentId);
-    if (!parent) continue;
-
-    const parentX = parent.x + parent.width / 2;
-    const childX = node.x + node.width / 2;
-    const parentY = parent.y;
-    const childY = node.y + node.height;
-    const midY = (parentY + childY) / 2;
-
-    edges.push({
-      from: node.parentId,
-      to: node.id,
-      path: `M ${parentX} ${parentY} C ${parentX} ${midY}, ${childX} ${midY}, ${childX} ${childY}`,
-    });
+    }
   }
 
   return {
