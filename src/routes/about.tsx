@@ -75,7 +75,7 @@ const faqs = [
       "No. Map Tree is first a space for exploring and organising ideas. You choose which branches are worth developing. You can keep exploring your map without generating a single post.",
   },
   {
-    question: "Can I edit the content Map Tree generates?",
+    question: "Can I edit the Map Tree generates?",
     answer:
       "Yes. Generated content is a starting point, not a finished piece you must publish as it is. You can edit the draft, regenerate it or copy it before deciding what to do with it.",
   },
