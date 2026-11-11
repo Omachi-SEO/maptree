@@ -23,9 +23,9 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Content Map Tree grows one idea into topic clusters, related questions and ready-to-edit social posts you can save straight to Buffer.",
+          "Map Tree grows one idea into topic clusters, related questions and ready-to-edit social posts you can save straight to Buffer.",
       },
-      { property: "og:title", content: "Content Map Tree — turn one idea into a tree of posts" },
+      { property: "og:title", content: "Map Tree — turn one idea into a tree of posts" },
       {
         property: "og:description",
         content:
