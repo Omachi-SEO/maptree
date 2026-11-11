@@ -265,6 +265,7 @@ export async function generatePostText(
     "You write social media content that directly addresses a specific angle of an idea.",
     guide,
     formatGuide,
+    "Treat the primary working idea as the main subject of the post. The original seed idea is background context only. Do not let it replace or overshadow the selected working idea.",
     "Address the selected angle specifically. Do not write a generic post about the overall idea.",
     "Write in a natural, conversational voice. Use clear, familiar words instead of unnecessarily complex or inflated language.",
     "Do not use em dashes (—). Use commas, full stops or colons where needed.",
@@ -277,12 +278,12 @@ export async function generatePostText(
   ].join(" ");
 
   const parts = [
-    `Original idea: ${input.idea}`,
-    input.audience ? `Intended audience: ${input.audience}` : null,
-    input.region ? `Region focus: ${input.region}` : null,
-    `Angle to address: ${input.nodeLabel}`,
-    input.nodeNote ? `Angle note: ${input.nodeNote}` : null,
-  ].filter(Boolean);
+  `Primary working idea: ${input.nodeLabel}`,
+  `Original seed idea (background context only): ${input.idea}`,
+  input.nodeNote ? `Additional context for the working idea: ${input.nodeNote}` : null,
+  input.audience ? `Intended audience: ${input.audience}` : null,
+  input.region ? `Region focus: ${input.region}` : null,
+].filter(Boolean);
 
   const { result } = createResponsesCall(
     request,
