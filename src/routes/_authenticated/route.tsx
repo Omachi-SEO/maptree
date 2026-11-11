@@ -1,5 +1,5 @@
 
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -12,14 +12,7 @@ export const Route = createFileRoute("/_authenticated")({
     }
 
     if (!data.session) {
-      const { error: anonymousError } =
-        await supabase.auth.signInAnonymously();
-
-      if (anonymousError) {
-        throw new Error(
-          `Could not start a guest session: ${anonymousError.message}`
-        );
-      }
+      throw redirect({ to: "/auth" });
     }
   },
   component: () => <Outlet />,
