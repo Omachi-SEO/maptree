@@ -1,5 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Network, PenLine, Send, Leaf } from "lucide-react";
+import {
+  Network,
+  PenLine,
+  Send,
+  Leaf,
+  Layers3,
+  Search,
+  GitBranch,
+  Target,
+  Lightbulb,
+  Workflow,
+  ArrowLeft,
+  ArrowRight,
+} from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 
@@ -104,103 +117,197 @@ function TreeBackground() {
   );
 }
 
-function IdeaJourney() {
-  const steps = [
-    {
-      title: "Start with an idea",
-      description: "Begin with a thought, topic, question or problem you want to explore.",
-      detail: "Your starting point can be as simple or as specific as you like.",
-    },
-    {
-      title: "Explore the branches",
-      description: "Discover related questions, perspectives and directions your idea could take.",
-      detail: "See how one idea connects to other useful ideas and possibilities.",
-    },
-    {
-      title: "Develop your ideas",
-      description: "Select the branches that interest you and refine them into stronger thoughts.",
-      detail: "Build on the angles that matter to you. Keep exploring or narrow your focus.",
-    },
-    {
-      title: "Create your content",
-      description: "Turn the ideas you've developed into content in the way you choose.",
-      detail: "You decide what to create, which format to use and where it belongs.",
-    },
-  ];
+const problems = [
+  {
+    icon: Layers3,
+    title: "Your ideas are scattered",
+    description:
+      "You have thoughts in your notes app, saved posts, browser tabs, documents and conversations. Some are connected, but the connections are not always obvious. Map Tree gives you a visual space:",
+    helps: [
+      "Bring related thoughts together around a starting idea.",
+      "See how different topics and questions connect.",
+      "Keep your exploration organised in one visual map.",
+    ],
+  },
+  {
+    icon: GitBranch,
+    title: "You have an idea, but don't know where to take it",
+    description:
+      "Sometimes you know what you want to talk about, but the first angle that comes to mind is not the only one worth exploring. You might have a topic, a customer problem or an interesting observation without knowing what else it could become.",
+    helps: [
+      "Explore different perspectives around the same idea.",
+      "Discover related questions and possible subtopics.",
+      "Move beyond the first angle that comes to mind.",
+    ],
+  },
+  {
+    icon: Search,
+    title: "Building content clusters feels difficult",
+    description:
+      "A strong content cluster needs more than a collection of loosely related topics. You need to understand the connections between them. Whether you are planning content around a product, a campaign, a niche or a broader subject, Map Tree helps you to:",
+    helps: [
+      "Break a broad topic into smaller, connected areas.",
+      "Explore supporting questions and subtopics.",
+      "Identify different directions for future content.",
+    ],
+  },
+  {
+    icon: Target,
+    title: "Your content keeps coming from one angle",
+    description:
+      "You can talk about the same subject in different ways without repeating the same message. A topic can have educational, practical, personal, comparative and problem-solving angles. Map Tree helps you see those possibilities before deciding what to create.",
+    helps: [
+      "Explore different ways to approach a subject.",
+      "Find fresh angles for an existing topic.",
+      "Develop multiple content directions from one idea.",
+    ],
+  },
+  {
+    icon: Lightbulb,
+    title: "You have research, but turning it into content is another task",
+    description:
+      "Research can give you facts, questions, insights and useful observations. But knowing what to do with all that information is a different challenge. Map Tree gives you room to organise, identify interesting branches and develop selected ideas into content.",
+    helps: [
+      "Turn interesting observations into ideas worth exploring.",
+      "Connect related questions and audience concerns.",
+      "Develop selected branches into editable social content.",
+    ],
+  },
+  {
+    icon: Workflow,
+    title: "You lose track of ideas you want to revisit",
+    description:
+      "Not every idea needs to become a post immediately. Some need more thought, some belong to another campaign, and others might become useful later. Instead of abandoning your exploration once you finish drafting, Map Tree gives you a workspace where your maps and ideas can remain part of your content development process.",
+    helps: [
+      "Keep your maps available for future exploration.",
+      "Return to branches you have not developed yet.",
+      "Build on previous thinking instead of starting from scratch.",
+    ],
+  },
+];
 
-  const [active, setActive] = useState(0);
 
-const currentStep = steps[active];
+function ProblemDeck() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeProblem = problems[activeIndex];
 
-if (!currentStep) return null;
+  if (!activeProblem) return null;
 
-return (
+  return (
     <section className="mt-20 w-full text-left">
+      {/* Introduction */}
       <div className="mx-auto max-w-2xl text-center">
-        <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
-          From one idea to many possibilities
+        <span className="text-xs font-semibold uppercase tracking-wider text-purple">
+          Why Map Tree exists
+        </span>
+
+        <h2 className="mt-3 font-display text-2xl font-bold text-foreground sm:text-3xl">
+          More ideas aren't always the problem. Knowing what to do with them can be.
         </h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Explore how an idea takes shape with Map Tree.
-        </p>
+
+        <div className="mt-5 space-y-4 text-base leading-8">
+          <p className="text-muted-foreground">
+            If you work with content, you probably know the feeling. You
+            have a topic to explore, a campaign to plan or a subject you
+            want to become known for. But between the initial thought and
+            the finished content, there are several decisions to make.
+          </p>
+
+          <p className="text-muted-foreground">
+            What else can you say about it? Which related questions matter?
+            How do you break a broad subject into useful content clusters?
+            And how do you keep track of all the directions you discover?
+          </p>
+
+          <p className="text-foreground">
+            Map Tree is designed to help with those parts of the process.
+            Here are some of the situations where it can come in.
+          </p>
+        </div>
       </div>
 
-      <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {steps.map((step, index) => (
-          <button
-            key={step.title}
-            type="button"
-            onClick={() => setActive(index)}
-            aria-pressed={active === index}
-            className={`rounded-2xl border p-4 text-left transition-all ${
-              active === index
-                ? "border-purple bg-purple-mist shadow-node"
-                : "border-border bg-card hover:border-purple/40"
-            }`}
-          >
-            <span className="text-xs font-semibold text-purple">
-              0{index + 1}
-            </span>
-            <p className="mt-2 text-sm font-semibold text-foreground">
-              {step.title}
-            </p>
-          </button>
-        ))}
-      </div>
+      {/* Problem cards */}
+      <div className="mx-auto mt-10 max-w-3xl overflow-hidden">
+        <div
+          className="flex transition-transform duration-500 ease-in-out"
+          style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+          aria-live="polite"
+        >
+          {problems.map((problem, index) => (
+            <article
+              key={problem.title}
+              className="w-full shrink-0 px-1"
+              aria-label={`Situation ${index + 1} of ${problems.length}`}
+            >
+              <div className="rounded-3xl border border-border bg-card p-6 shadow-node sm:p-9">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-purple">
+                    SITUATION 0{index + 1} / 06
+                  </span>
 
-      <div
-        aria-live="polite"
-        className="mt-4 rounded-3xl border border-border bg-card p-6 shadow-node"
-      >
-        <h3 className="font-display text-lg font-semibold text-foreground">
-  {currentStep.title}
-</h3>
-<p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-  {currentStep.description}
-</p>
-<p className="mt-2 text-sm leading-relaxed text-foreground">
-  {currentStep.detail}
-</p>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-purple-mist text-purple">
+                    <problem.icon className="h-5 w-5" />
+                  </span>
+                </div>
 
-        <div className="mt-5 flex items-center justify-between">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={active === 0}
-            onClick={() => setActive((current) => current - 1)}
-          >
-            Previous
-          </Button>
-          <span className="text-xs text-muted-foreground">
-            Step {active + 1} of {steps.length}
-          </span>
-          <Button
-            size="sm"
-            disabled={active === steps.length - 1}
-            onClick={() => setActive((current) => current + 1)}
-          >
-            Next
-          </Button>
+                <h3 className="mt-6 font-display text-xl font-bold text-foreground sm:text-2xl">
+                  {problem.title}
+                </h3>
+
+                <p className="mt-3 text-sm leading-7 text-muted-foreground sm:text-base">
+                  {problem.description}
+                </p>
+
+                <div className="mt-6 rounded-2xl bg-purple-mist/70 p-5">
+                  <p className="text-sm font-semibold text-foreground">
+                    Where Map Tree helps
+                  </p>
+
+                  <ul className="mt-3 space-y-2">
+                    {problem.helps.map((item) => (
+                      <li
+                        key={item}
+                        className="flex gap-2 text-sm leading-6 text-foreground"
+                      >
+                        <span className="text-purple">✓</span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Card navigation */}
+                <div className="mt-7 flex items-center justify-between gap-3">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={activeIndex === 0}
+                    onClick={() =>
+                      setActiveIndex((current) => current - 1)
+                    }
+                  >
+                    <ArrowLeft className="mr-1 h-4 w-4" />
+                    Previous
+                  </Button>
+
+                  <span className="text-xs text-muted-foreground">
+                    {activeIndex + 1} of {problems.length}
+                  </span>
+
+                  <Button
+                    size="sm"
+                    disabled={activeIndex === problems.length - 1}
+                    onClick={() =>
+                      setActiveIndex((current) => current + 1)
+                    }
+                  >
+                    Next
+                    <ArrowRight className="ml-1 h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>
@@ -311,7 +418,7 @@ function LandingPage() {
             thinking and find new directions worth developing.
           </p>
         </section>
-        <IdeaJourney />
+        <ProblemDeck />
                 <section className="mt-20 w-full rounded-3xl border border-border bg-card px-6 py-12 text-center shadow-node sm:px-12">
           <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
             Give your next idea room to grow.
