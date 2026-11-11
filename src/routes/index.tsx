@@ -187,11 +187,34 @@ const problems = [
 ];
 
 
+
 function ProblemDeck() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [exitDirection, setExitDirection] = useState<"next" | "previous" | null>(null);
+  const [isAnimating, setIsAnimating] = useState(false);
+
   const activeProblem = problems[activeIndex];
 
   if (!activeProblem) return null;
+
+  const navigateCard = (direction: "next" | "previous") => {
+    if (isAnimating) return;
+
+    if (direction === "next" && activeIndex === problems.length - 1) return;
+    if (direction === "previous" && activeIndex === 0) return;
+
+    setExitDirection(direction);
+    setIsAnimating(true);
+
+    setTimeout(() => {
+      setActiveIndex((current) =>
+        direction === "next" ? current + 1 : current - 1
+      );
+
+      setExitDirection(null);
+      setIsAnimating(false);
+    }, 400);
+  };
 
   return (
     <section className="mt-20 w-full text-left">
@@ -226,18 +249,44 @@ function ProblemDeck() {
         </div>
       </div>
 
-      {/* Problem cards */}
-      <div className="mx-auto mt-10 max-w-3xl overflow-hidden">
-        <div
-          className="flex transition-transform duration-500 ease-in-out"
-          style={{ transform: `translateX(-${activeIndex * 100}%)` }}
-          aria-live="polite"
-        >
-          {problems.map((problem, index) => (
+      {/* Stacked problem cards */}
+      <div className="mx-auto mt-12 grid max-w-3xl grid-cols-1">
+        {problems.map((problem, index) => {
+          const offset = index - activeIndex;
+          const isFront = offset === 0;
+          const isVisible = offset >= 0 && offset <= 2;
+
+          let transform = isFront
+            ? "translateY(0) scale(1)"
+            : `translateY(${offset * 14}px) scale(${1 - offset * 0.04})`;
+
+          let opacity = isVisible ? 1 : 0;
+
+          if (isFront && exitDirection === "next") {
+            transform = "translateX(115%) translateY(-25px) rotate(12deg) scale(0.9)";
+            opacity = 0;
+          }
+
+          if (isFront && exitDirection === "previous") {
+            transform = "translateX(-115%) translateY(-25px) rotate(-12deg) scale(0.9)";
+            opacity = 0;
+          }
+
+          return (
             <article
               key={problem.title}
-              className="w-full shrink-0 px-1"
+              className="col-start-1 row-start-1"
               aria-label={`Situation ${index + 1} of ${problems.length}`}
+              aria-hidden={!isFront}
+              style={{
+                transform,
+                opacity,
+                zIndex: problems.length - offset,
+                transition: isFront && isAnimating
+                  ? "transform 400ms ease, opacity 350ms ease"
+                  : "transform 400ms ease, opacity 350ms ease",
+                pointerEvents: isFront && !isAnimating ? "auto" : "none",
+              }}
             >
               <div className="rounded-3xl border border-border bg-card p-6 shadow-node sm:p-9">
                 <div className="flex items-center justify-between">
@@ -281,10 +330,8 @@ function ProblemDeck() {
                   <Button
                     variant="outline"
                     size="sm"
-                    disabled={activeIndex === 0}
-                    onClick={() =>
-                      setActiveIndex((current) => current - 1)
-                    }
+                    disabled={activeIndex === 0 || isAnimating}
+                    onClick={() => navigateCard("previous")}
                   >
                     <ArrowLeft className="mr-1 h-4 w-4" />
                     Previous
@@ -296,10 +343,8 @@ function ProblemDeck() {
 
                   <Button
                     size="sm"
-                    disabled={activeIndex === problems.length - 1}
-                    onClick={() =>
-                      setActiveIndex((current) => current + 1)
-                    }
+                    disabled={activeIndex === problems.length - 1 || isAnimating}
+                    onClick={() => navigateCard("next")}
                   >
                     Next
                     <ArrowRight className="ml-1 h-4 w-4" />
@@ -307,8 +352,8 @@ function ProblemDeck() {
                 </div>
               </div>
             </article>
-          ))}
-        </div>
+          );
+        })}
       </div>
     </section>
   );
@@ -407,17 +452,7 @@ function LandingPage() {
     Start with one thought and discover the different directions it can take.
   </p>
 </section>
-        <section className="mt-12 w-full max-w-3xl text-center">
-          <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
-            Why Map Tree?
-          </h2>
-
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground">
-            Good ideas can lead to more ideas, but it is easy to lose track
-            of them. Map Tree helps you explore connections, organise your
-            thinking and find new directions worth developing.
-          </p>
-        </section>
+        
         <ProblemDeck />
                 <section className="mt-20 w-full rounded-3xl border border-border bg-card px-6 py-12 text-center shadow-node sm:px-12">
           <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
