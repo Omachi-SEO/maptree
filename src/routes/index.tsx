@@ -122,7 +122,7 @@ const problems = [
     icon: Layers3,
     title: "Your ideas are scattered",
     description:
-      "You have thoughts in your notes app, saved posts, browser tabs, documents and conversations. Some are connected, but the connections are not always obvious. Map Tree gives you a visual space:",
+      "You have thoughts in your notes app, saved posts, browser tabs, documents and conversations. Some are connected, but the connections are not always obvious. Map Tree gives you a visual space to:",
     helps: [
       "Bring related thoughts together around a starting idea.",
       "See how different topics and questions connect.",
