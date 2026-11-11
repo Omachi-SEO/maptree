@@ -364,9 +364,9 @@ function LandingPage() {
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Button asChild size="lg" className="h-12 rounded-2xl px-8 text-base font-semibold">
-            <Link to="/auth" className="no-underline">
-              Map my first idea
-            </Link>
+            <Link to="/app" className="no-underline">
+  Map my first idea
+</Link>
           </Button>
         </div>
 
@@ -430,9 +430,9 @@ function LandingPage() {
           </p>
 
           <Button asChild size="lg" className="mt-6 h-12 rounded-2xl px-8">
-            <Link to="/auth" className="no-underline">
-              Start mapping
-            </Link>
+            <Link to="/app" className="no-underline">
+  Start mapping
+</Link>
           </Button>
         </section>
       </main>
