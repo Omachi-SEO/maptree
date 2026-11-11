@@ -1,4 +1,4 @@
-# Content Map Tree — build roadmap
+# Map Tree — build roadmap
 
 1. [x] Enable Lovable Cloud, email sign-in, Perplexity connector
 2. [x] Database schema: content_maps, saved_posts, buffer_connections, buffer_oauth_states
