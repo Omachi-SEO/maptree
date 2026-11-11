@@ -263,9 +263,23 @@ const [isGenerating, setIsGenerating] = useState(false);
 
       <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
         <div className="space-y-3">
+  <div className="rounded-xl border border-border bg-purple-mist/50 p-3">
+    <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-purple-ink">
+      Working idea
+    </p>
+    <p className="text-sm font-medium leading-relaxed text-foreground">
+      {node.label}
+    </p>
+    {node.note ? (
+      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+        {node.note}
+      </p>
+    ) : null}
+  </div>
+
   <div className="rounded-xl border border-border bg-muted/40 p-3">
     <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-      Root idea
+      Original seed idea
     </p>
     <p className="text-sm leading-relaxed text-foreground">
       {idea}
