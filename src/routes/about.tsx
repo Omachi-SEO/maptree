@@ -604,7 +604,7 @@ function AboutPage() {
             worth sharing.
           </p>
           <Button asChild size="lg" className="mt-7 h-12 rounded-2xl px-8">
-            <Link to="/auth" className="no-underline">
+            <Link to="/app" className="no-underline">
               Start mapping
               <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
