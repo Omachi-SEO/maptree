@@ -453,74 +453,75 @@ function LandingPage() {
   </p>
 </section>
         
+        
         <ProblemDeck />
-                <section className="mx-auto mt-20 w-full max-w-5xl px-4 text-center">
-  <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
-    See Map Tree in action
-  </h2>
 
-  <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-    Take a look at how one idea can grow into multiple content angles, ready to develop and share.
-  </p>
+        <section className="mx-auto mt-20 w-full max-w-5xl px-4 text-center">
+          <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+            See Map Tree in action
+          </h2>
 
-  <div className="mt-8 overflow-hidden rounded-3xl border border-border bg-card shadow-node">
-    <video
-      className="block h-auto w-full"
-      controls
-      preload="metadata"
-      playsInline
-    >
-      <source src="/map-tree-demo.mp4" type="video/mp4" />
-      Your browser does not support the video element.
-    </video>
-  </div>
-</section>
-                <section className="mt-20 w-full rounded-3xl border border-border bg-card px-6 py-12 text-center shadow-node sm:px-12">
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Take a look at how one idea can grow into multiple content angles, ready to develop and share.
+          </p>
+
+          <div className="mt-8 overflow-hidden rounded-3xl border border-border bg-black shadow-node">
+            <video
+              controls
+              preload="auto"
+              playsInline
+              className="block aspect-video w-full object-contain"
+            >
+              <source src="/map-tree-demo.mp4" type="video/mp4" />
+              Your browser does not support the video element.
+            </video>
+          </div>
+        </section>
+
+        <section className="mt-20 w-full rounded-3xl border border-border bg-card px-6 py-12 text-center shadow-node sm:px-12">
           <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
             Give your next idea room to grow.
           </h2>
 
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Start with one thought. Explore the possibilities and develop different 
+            Start with one thought. Explore the possibilities and develop different
             ideas angles worth sharing. Then, ship to Buffer.
           </p>
 
           <Button asChild size="lg" className="mt-6 h-12 rounded-2xl px-8">
             <Link to="/app" className="no-underline">
-  Start mapping
-</Link>
+              Start mapping
+            </Link>
           </Button>
         </section>
       </main>
+            <footer className="relative z-10 border-t border-border px-4 py-8 text-center">
+        <p className="font-display text-sm font-semibold text-foreground">
+          Map Tree
+        </p>
 
-            
-<footer className="relative z-10 border-t border-border px-4 py-8 text-center">
-  <p className="font-display text-sm font-semibold text-foreground">
-    Map Tree
-  </p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Explore ideas. Discover possibilities. Create your way.
+        </p>
 
-  <p className="mt-2 text-xs text-muted-foreground">
-    Explore ideas. Discover possibilities. Create your way.
-  </p>
+        <nav className="mt-5 flex flex-wrap items-center justify-center gap-5 text-xs text-muted-foreground">
+          <Link to="/about" className="transition-colors hover:text-foreground">
+            About
+          </Link>
 
-  <nav className="mt-5 flex flex-wrap items-center justify-center gap-5 text-xs text-muted-foreground">
-    <Link to="/about" className="transition-colors hover:text-foreground">
-      About
-    </Link>
+          <Link to="/privacy-policy" className="transition-colors hover:text-foreground">
+            Privacy Policy
+          </Link>
 
-    <Link to="/privacy-policy" className="transition-colors hover:text-foreground">
-      Privacy Policy
-    </Link>
+          <Link to="/auth" className="transition-colors hover:text-foreground">
+            Sign in
+          </Link>
+        </nav>
 
-    <Link to="/auth" className="transition-colors hover:text-foreground">
-      Sign in
-    </Link>
-  </nav>
-
-  <p className="mt-5 text-xs text-muted-foreground">
-    © {new Date().getFullYear()} Map Tree
-  </p>
-</footer>
+        <p className="mt-5 text-xs text-muted-foreground">
+          © {new Date().getFullYear()} Map Tree
+        </p>
+      </footer>
     </div>
   );
 }
