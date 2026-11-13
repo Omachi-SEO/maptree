@@ -454,6 +454,27 @@ function LandingPage() {
 </section>
         
         <ProblemDeck />
+                <section className="mx-auto mt-20 w-full max-w-5xl px-4 text-center">
+  <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
+    See Map Tree in action
+  </h2>
+
+  <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+    Take a look at how one idea can grow into multiple content angles, ready to develop and share.
+  </p>
+
+  <div className="mt-8 overflow-hidden rounded-3xl border border-border bg-card shadow-node">
+    <video
+      className="block h-auto w-full"
+      controls
+      preload="metadata"
+      playsInline
+    >
+      <source src="/map-tree-demo.mp4" type="video/mp4" />
+      Your browser does not support the video element.
+    </video>
+  </div>
+</section>
                 <section className="mt-20 w-full rounded-3xl border border-border bg-card px-6 py-12 text-center shadow-node sm:px-12">
           <h2 className="font-display text-2xl font-bold text-foreground sm:text-3xl">
             Give your next idea room to grow.
