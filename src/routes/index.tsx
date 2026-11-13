@@ -405,7 +405,7 @@ function LandingPage() {
         </h1>
         <p className="mt-4 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
           Enter an idea and watch it grow into topic clusters, related questions and content angles. Pick a
-          branch, get an AI-drafted post, edit it, and save it straight into Buffer.
+          branch, get a drafted post, edit it, and save it straight into Buffer.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Button asChild size="lg" className="h-12 rounded-2xl px-8 text-base font-semibold">
