@@ -472,7 +472,7 @@ function LandingPage() {
               playsInline
               className="block aspect-video w-full object-contain"
             >
-              <source src="/map-tree-demo.mp4" type="video/mp4" />
+              <source src="/map-tree-demo.mp4.mp4" type="video/mp4" />
               Your browser does not support the video element.
             </video>
           </div>
